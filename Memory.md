@@ -4,7 +4,7 @@
 - **Phase A (networking foundation, auth, profile) is done and committed.** Retrofit/OkHttp/Moshi client with an `AuthInterceptor`, secure JWT storage, `POST /auth/register` + `POST /auth/login`, `GET/PUT /users/me`, identity rekeyed to phone-number-primary.
 - **Phase B1 (Contacts) is done and committed.** Add/list/favorite/block/remove all wired against the real backend and verified end-to-end with two real registered accounts (2026-08-15) — add-by-phone, list, favorite toggle, block toggle, and remove all confirmed working in both directions, including persistence across a screen reload.
 - **1:1 chat, Group Chat, and Status are still 100% Firebase-backed** — untouched since before Phase A. Their ViewModels still run Firestore listeners on `init` (Group Chat/Status are cut from the nav graph, but see gotcha #2 below — cut from nav does not mean the ViewModel never runs).
-- **No WebSocket client exists yet** — Phase C1 (`WebSocketManager`) hasn't started.
+- **Phase C1 (`WebSocketManager`) is done and committed.** Single OkHttp WebSocket against `/ws/chat?token=<jwt>`, connect on login/register success and on resumed sessions, disconnect on logout — wired through `AuthViewModel` as the one choke point for the connection lifecycle. Verified against the live backend: logcat shows a genuine `101 Switching Protocols` upgrade right after the profile fetch, and logout disconnects cleanly with no crash. Not yet wired into any chat UI — that's C2.
 - Video call screen is still UI-only; the Agora dependency is present but unused.
 - Architecture remains clean (MVVM, Hilt, proper layering) — new backend-integrated features (Auth, Profile, Contacts) have followed the same shape as the original Firebase ones, per `Rules.md`.
 
