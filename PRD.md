@@ -1,10 +1,10 @@
 # VidChat Android — Integration PRD
 
 ## What this is
-Integrating the existing Android client (Kotlin, Jetpack Compose, Hilt, MVVM — clean layering already in place) with the real VidChatBackend, replacing Firebase as the source of truth for everything the backend now owns. This is a from-scratch data-layer rebuild wearing an existing UI, not a small swap — see `ANDROID_AUDIT.md` for the full current-state findings this PRD is based on.
+Integrating the existing Android client (Kotlin, Jetpack Compose, Hilt, MVVM — clean layering already in place) with the real VidChatBackend, replacing Firebase as the source of truth for everything the backend now owns. This is a from-scratch data-layer rebuild wearing an existing UI, not a small swap — this PRD's scope was based on a full pre-integration audit of the codebase (superseded by `Memory.md`, which tracks current state as work progresses).
 
-## Current state (read `ANDROID_AUDIT.md` for full detail, this is the summary)
-100% Firebase today: `FirebaseAuth`, `FirebaseFirestore`, `FirebaseStorage` power Auth, Profile, 1:1 chat, Group chat, and Status/Stories. No HTTP client and no WebSocket client exist anywhere in the project. The video call screen is UI-only — the Agora dependency is included but never instantiated; no real signaling or media exists.
+## Starting state (see `Memory.md` for current state — this section is the pre-integration baseline this PRD's scope was based on, not a live status)
+100% Firebase at project start: `FirebaseAuth`, `FirebaseFirestore`, `FirebaseStorage` powered Auth, Profile, 1:1 chat, Group chat, and Status/Stories. No HTTP client and no WebSocket client existed anywhere in the project. The video call screen was UI-only — the Agora dependency was included but never instantiated; no real signaling or media existed.
 
 ## v1 Scope
 

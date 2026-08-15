@@ -17,3 +17,6 @@ The backend deliberately multiplexes chat, typing, receipts, presence, and call 
 
 ## Auth UI rework: phone + username + password, not email-first
 The backend has no concept of email at registration — it's optional, added later via profile completion. The existing Android sign-up flow requires email as a first-class field. This needs a real screen redesign, confirmed as in-scope rather than something to work around by inventing a fake email server-side.
+
+## Error surfacing: every screen renders its ViewModel's `Event`, via `ShowEventToast`
+Repository failures were already correctly modeled as `Result.failure` → `Event<String>` on the ViewModel, but that `Event` was going unrendered on several screens — Profile looked like it "worked" (confirmed 200 with the right body in logcat) while actually failing to parse its response, with zero visible signal to the user. `ShowEventToast` (`LaunchedEffect(event) { Toast }`, consuming `Event.getContentOrNull()` once) is now the standard and is wired into Login, SignUp, Profile, and Contacts. New screens should wire it in from the start, not get retrofitted after someone notices a failure is invisible — see `Memory.md`'s bug #4 for the incident this came from.
