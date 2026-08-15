@@ -12,6 +12,8 @@ import com.umang.chatapp.presentation.chat.list.ChatListScreen
 import com.umang.chatapp.presentation.chat.list.ChatListViewModel
 import com.umang.chatapp.presentation.chat.single.SingleChatScreen
 import com.umang.chatapp.presentation.chat.single.SingleChatViewModel
+import com.umang.chatapp.presentation.contacts.ContactsScreen
+import com.umang.chatapp.presentation.contacts.ContactsViewModel
 import com.umang.chatapp.presentation.groupchat.GroupChatScreen
 import com.umang.chatapp.presentation.groupchat.GroupChatViewModel
 import com.umang.chatapp.presentation.profile.ProfileScreen
@@ -31,6 +33,7 @@ fun NavGraph() {
     val singleChatViewModel = hiltViewModel<SingleChatViewModel>()
     val statusViewModel = hiltViewModel<StatusViewModel>()
     val groupChatViewModel = hiltViewModel<GroupChatViewModel>()
+    val contactsViewModel = hiltViewModel<ContactsViewModel>()
 
     NavHost(navController = navController, startDestination = DestinationScreen.SignUp.route) {
         composable(DestinationScreen.SignUp.route) {
@@ -52,6 +55,9 @@ fun NavGraph() {
                 statusViewModel = statusViewModel,
                 navController = navController
             )
+        }
+        composable(DestinationScreen.Contacts.route) {
+            ContactsScreen(contactsViewModel = contactsViewModel, navController = navController)
         }
         composable(DestinationScreen.Profile.route) {
             ProfileScreen(

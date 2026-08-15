@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -88,6 +89,9 @@ fun ChatListScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { navigateTo(navController, DestinationScreen.Contacts.route) }) {
+                        Icon(imageVector = Icons.Default.Contacts, contentDescription = "Contacts", tint = MaterialTheme.colorScheme.onPrimary)
+                    }
                     IconButton(onClick = { showDialog.value = true }, modifier = Modifier.padding(end = 8.dp)) {
                         Icon(imageVector = Icons.Default.Add, contentDescription = "Add", tint = MaterialTheme.colorScheme.onPrimary)
                     }

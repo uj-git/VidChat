@@ -9,11 +9,13 @@ import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.storage
 import com.umang.chatapp.data.repository.AuthRepositoryImpl
 import com.umang.chatapp.data.repository.ChatRepositoryImpl
+import com.umang.chatapp.data.repository.ContactRepositoryImpl
 import com.umang.chatapp.data.repository.GroupChatRepositoryImpl
 import com.umang.chatapp.data.repository.ProfileRepositoryImpl
 import com.umang.chatapp.data.repository.StatusRepositoryImpl
 import com.umang.chatapp.domain.repository.AuthRepository
 import com.umang.chatapp.domain.repository.ChatRepository
+import com.umang.chatapp.domain.repository.ContactRepository
 import com.umang.chatapp.domain.repository.GroupChatRepository
 import com.umang.chatapp.domain.repository.ProfileRepository
 import com.umang.chatapp.domain.repository.StatusRepository
@@ -35,6 +37,10 @@ abstract class AppModule {
     @Singleton
     @Binds
     abstract fun bindProfileRepository(impl: ProfileRepositoryImpl): ProfileRepository
+
+    @Singleton
+    @Binds
+    abstract fun bindContactRepository(impl: ContactRepositoryImpl): ContactRepository
 
     @Singleton
     @Binds
