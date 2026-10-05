@@ -3,14 +3,15 @@ package com.umang.chatapp.presentation.chat.single
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.umang.chatapp.domain.model.ChatMessage
 import com.umang.chatapp.domain.model.Event
-import com.umang.chatapp.domain.model.Message
 import com.umang.chatapp.domain.repository.AuthRepository
 import com.umang.chatapp.domain.repository.ChatRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import java.time.Instant
 import javax.inject.Inject
 
 @HiltViewModel
@@ -19,35 +20,54 @@ class SingleChatViewModel @Inject constructor(
     private val chatRepository: ChatRepository,
 ) : ViewModel() {
 
-    val chatMessages = mutableStateOf<List<Message>>(emptyList())
+    val chatMessages = mutableStateOf<List<ChatMessage>>(emptyList())
     val inProgressChatMessage = mutableStateOf(false)
     val event = mutableStateOf<Event<String>?>(null)
-    private var messagesJob: Job? = null
+    private var incomingJob: Job? = null
 
-    fun populateMessages(chatId: String) {
+    /**
+     * `WebSocketManager.incoming` carries every live CHAT for this session, not just this
+     * conversation — filtered here by peer, since the manager itself is generic and shared
+     * (see `Decisions.md`).
+     */
+    fun populateMessages(peerPhoneNumber: String) {
         inProgressChatMessage.value = true
-        messagesJob?.cancel()
-        messagesJob = viewModelScope.launch {
-            chatRepository.observeMessages(chatId)
-                .catch { e -> inProgressChatMessage.value = false; event.value = Event(e.message ?: "Failed to load messages") }
-                .collect {
-                    chatMessages.value = it
-                    inProgressChatMessage.value = false
-                }
+        viewModelScope.launch {
+            chatRepository.getConversation(peerPhoneNumber)
+                .onSuccess { chatMessages.value = it }
+                .onFailure { event.value = Event(it.message ?: "Failed to load messages") }
+            inProgressChatMessage.value = false
+        }
+
+        incomingJob?.cancel()
+        incomingJob = viewModelScope.launch {
+            chatRepository.observeIncomingMessages()
+                .filter { it.senderPhoneNumber == peerPhoneNumber }
+                .collect { message -> chatMessages.value = chatMessages.value + message }
         }
     }
 
     fun depopulateMessages() {
-        messagesJob?.cancel()
-        messagesJob = null
+        incomingJob?.cancel()
+        incomingJob = null
         chatMessages.value = emptyList()
     }
 
-    fun onSendReply(chatId: String, message: String) {
-        val uid = authRepository.currentPhoneNumber ?: return
-        viewModelScope.launch {
-            chatRepository.sendMessage(chatId, uid, message)
-                .onFailure { event.value = Event(it.message ?: "Failed to send message") }
-        }
+    fun onSendReply(peerPhoneNumber: String, text: String) {
+        if (text.isBlank()) return
+        val self = authRepository.currentPhoneNumber ?: return
+
+        chatRepository.sendMessage(peerPhoneNumber, text)
+            .onSuccess {
+                // The server never echoes a CHAT back to its own sender (only a DELIVERED ack,
+                // wired in Phase C4) — append optimistically so the sender sees their own message.
+                chatMessages.value = chatMessages.value + ChatMessage(
+                    senderPhoneNumber = self,
+                    recipientPhoneNumber = peerPhoneNumber,
+                    payload = text,
+                    sentAt = Instant.now()
+                )
+            }
+            .onFailure { event.value = Event(it.message ?: "Failed to send message") }
     }
 }

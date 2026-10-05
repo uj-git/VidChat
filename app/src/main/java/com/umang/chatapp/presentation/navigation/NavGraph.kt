@@ -44,7 +44,6 @@ fun NavGraph() {
         }
         composable(DestinationScreen.ChatList.route) {
             ChatListScreen(
-                authViewModel = authViewModel,
                 chatListViewModel = chatListViewModel,
                 navController = navController
             )
@@ -67,13 +66,13 @@ fun NavGraph() {
             )
         }
         composable(DestinationScreen.SingleChat.route) {
-            val chatId = it.arguments?.getString("chatId") ?: return@composable
+            val peerPhoneNumber = it.arguments?.getString("peerPhoneNumber") ?: return@composable
             SingleChatScreen(
                 authViewModel = authViewModel,
                 chatListViewModel = chatListViewModel,
                 singleChatViewModel = singleChatViewModel,
                 navController = navController,
-                chatId = chatId
+                peerPhoneNumber = peerPhoneNumber
             )
         }
         composable(DestinationScreen.SingleStatus.route) {
@@ -81,12 +80,11 @@ fun NavGraph() {
             SingleStatusScreen(statusViewModel = statusViewModel, navController = navController, userId = userId)
         }
         composable(DestinationScreen.VideoCall.route) {
-            val chatId = it.arguments?.getString("chatId") ?: return@composable
+            val peerPhoneNumber = it.arguments?.getString("peerPhoneNumber") ?: return@composable
             VideoCallScreen(
-                authViewModel = authViewModel,
                 chatListViewModel = chatListViewModel,
                 navController = navController,
-                chatId = chatId
+                peerPhoneNumber = peerPhoneNumber
             )
         }
     }

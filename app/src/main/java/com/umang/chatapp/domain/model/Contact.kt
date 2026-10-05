@@ -13,3 +13,8 @@ data class Contact(
     val favorite: Boolean,
     val addedAt: LocalDateTime?
 )
+
+val Contact.displayLabel: String
+    get() = nickname?.takeIf { it.isNotBlank() }
+        ?: displayName?.takeIf { it.isNotBlank() }
+        ?: username

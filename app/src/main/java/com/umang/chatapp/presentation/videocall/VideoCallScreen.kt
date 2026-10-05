@@ -39,22 +39,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.umang.chatapp.presentation.auth.AuthViewModel
+import com.umang.chatapp.domain.model.displayLabel
 import com.umang.chatapp.presentation.chat.list.ChatListViewModel
 import com.umang.chatapp.presentation.common.components.CommonImage
 
 @Composable
 fun VideoCallScreen(
-    authViewModel: AuthViewModel,
     chatListViewModel: ChatListViewModel,
     navController: NavController,
-    chatId: String
+    peerPhoneNumber: String
 ) {
-    val myUser = authViewModel.userData.value
-    val currentChat = chatListViewModel.chats.value.firstOrNull { it.chatId == chatId }
-    val chatUser = currentChat?.let {
-        if (myUser?.phoneNumber == it.user1.userId) it.user2 else it.user1
-    }
+    val peer = chatListViewModel.chats.value.firstOrNull { it.phoneNumber == peerPhoneNumber }
+    val peerName = peer?.displayLabel ?: peerPhoneNumber
 
     var isMuted by remember { mutableStateOf(false) }
     var isCameraOn by remember { mutableStateOf(true) }
@@ -63,7 +59,7 @@ fun VideoCallScreen(
     Box(
         modifier = Modifier.fillMaxSize().background(Color(0xFF1A1A2E))
     ) {
-        RemoteUserView(name = chatUser?.name ?: "Unknown", imageUrl = chatUser?.imageUrl ?: "")
+        RemoteUserView(name = peerName, imageUrl = "")
 
         IconButton(
             onClick = { isFrontCamera = !isFrontCamera },

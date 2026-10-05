@@ -1,12 +1,13 @@
 package com.umang.chatapp.domain.repository
 
-import com.umang.chatapp.domain.model.ChatData
-import com.umang.chatapp.domain.model.Message
+import com.umang.chatapp.domain.model.ChatMessage
 import kotlinx.coroutines.flow.Flow
 
 interface ChatRepository {
-    fun observeChats(userId: String): Flow<List<ChatData>>
-    fun observeMessages(chatId: String): Flow<List<Message>>
-    suspend fun addChat(number: String): Result<Unit>
-    suspend fun sendMessage(chatId: String, senderId: String, message: String): Result<Unit>
+    suspend fun getConversation(peerPhoneNumber: String): Result<List<ChatMessage>>
+
+    /** Every live CHAT message routed to this session, regardless of which conversation it belongs to. */
+    fun observeIncomingMessages(): Flow<ChatMessage>
+
+    fun sendMessage(recipientPhoneNumber: String, payload: String): Result<Unit>
 }

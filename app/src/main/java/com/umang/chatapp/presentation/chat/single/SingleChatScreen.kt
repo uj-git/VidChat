@@ -39,14 +39,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.umang.chatapp.R
-import com.umang.chatapp.domain.model.ChatUser
-import com.umang.chatapp.domain.model.Message
-import com.umang.chatapp.domain.model.UserData
+import com.umang.chatapp.domain.model.ChatMessage
+import com.umang.chatapp.domain.model.displayLabel
 import com.umang.chatapp.presentation.auth.AuthViewModel
+import com.umang.chatapp.presentation.chat.list.ChatListViewModel
 import com.umang.chatapp.presentation.common.components.CommonDivider
 import com.umang.chatapp.presentation.common.components.CommonImage
+import com.umang.chatapp.presentation.common.components.ShowEventToast
 import com.umang.chatapp.presentation.navigation.DestinationScreen
-import com.umang.chatapp.presentation.chat.list.ChatListViewModel
 
 @Composable
 fun SingleChatScreen(
@@ -54,40 +54,37 @@ fun SingleChatScreen(
     chatListViewModel: ChatListViewModel,
     singleChatViewModel: SingleChatViewModel,
     navController: NavController,
-    chatId: String
+    peerPhoneNumber: String
 ) {
+    ShowEventToast(singleChatViewModel.event.value)
     var reply by rememberSaveable { mutableStateOf("") }
 
     val myUser = authViewModel.userData.value
-    val currentChat = chatListViewModel.chats.value.firstOrNull { it.chatId == chatId }
-    val chatUser = currentChat?.let {
-        if (myUser?.phoneNumber == it.user1.userId) it.user2 else it.user1
-    }
+    val peer = chatListViewModel.chats.value.firstOrNull { it.phoneNumber == peerPhoneNumber }
+    val peerName = peer?.displayLabel ?: peerPhoneNumber
 
-    LaunchedEffect(Unit) { singleChatViewModel.populateMessages(chatId) }
+    LaunchedEffect(Unit) { singleChatViewModel.populateMessages(peerPhoneNumber) }
     BackHandler { singleChatViewModel.depopulateMessages() }
 
     Column {
         SingleChatHeader(
-            name = chatUser?.name ?: "",
-            imageUrl = chatUser?.imageUrl ?: "",
+            name = peerName,
             onBackClicked = {
                 navController.popBackStack()
                 singleChatViewModel.depopulateMessages()
             },
-            onVideoCallClicked = { navController.navigate(DestinationScreen.VideoCall.createRoute(chatId)) },
+            onVideoCallClicked = { navController.navigate(DestinationScreen.VideoCall.createRoute(peerPhoneNumber)) },
             onAudioCallClicked = { }
         )
         MessageBox(
             modifier = Modifier.weight(1f),
             chatMessages = singleChatViewModel.chatMessages.value,
-            currentUser = myUser!!,
-            chatUser = chatUser ?: ChatUser()
+            currentUserPhoneNumber = myUser?.phoneNumber
         )
         ReplyBox(
             reply = reply,
             onReplyChange = { reply = it },
-            onSendReply = { singleChatViewModel.onSendReply(chatId, reply); reply = "" }
+            onSendReply = { singleChatViewModel.onSendReply(peerPhoneNumber, reply); reply = "" }
         )
     }
 }
@@ -95,7 +92,6 @@ fun SingleChatScreen(
 @Composable
 fun SingleChatHeader(
     name: String,
-    imageUrl: String,
     onBackClicked: () -> Unit,
     onVideoCallClicked: () -> Unit,
     onAudioCallClicked: () -> Unit
@@ -108,7 +104,7 @@ fun SingleChatHeader(
             Icons.Rounded.ArrowBack, contentDescription = null,
             modifier = Modifier.clickable { onBackClicked() }.padding(8.dp).size(25.dp)
         )
-        CommonImage(data = imageUrl, modifier = Modifier.padding(8.dp).size(50.dp).clip(CircleShape))
+        CommonImage(data = null, modifier = Modifier.padding(8.dp).size(50.dp).clip(CircleShape))
         Text(text = name, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp))
         Row(modifier = Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Icon(
@@ -126,20 +122,19 @@ fun SingleChatHeader(
 }
 
 @Composable
-fun MessageBox(modifier: Modifier, chatMessages: List<Message>, currentUser: UserData, chatUser: ChatUser) {
+fun MessageBox(modifier: Modifier, chatMessages: List<ChatMessage>, currentUserPhoneNumber: String?) {
     LazyColumn(modifier = modifier) {
-        items(chatMessages) { msg ->
-            val alignment = if (msg.sendBy == currentUser.phoneNumber) Alignment.End else Alignment.Start
-            val color = if (msg.sendBy == currentUser.phoneNumber) Color(0xFFDAD6C4) else Color(0xFFC4C43B)
-            val image = if (msg.sendBy == currentUser.phoneNumber) null else chatUser.imageUrl
+        items(chatMessages, key = { "${it.senderPhoneNumber}-${it.sentAt}-${it.payload}" }) { msg ->
+            val isMine = msg.senderPhoneNumber == currentUserPhoneNumber
+            val alignment = if (isMine) Alignment.End else Alignment.Start
+            val color = if (isMine) Color(0xFFDAD6C4) else Color(0xFFC4C43B)
             Column(
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
                 horizontalAlignment = alignment
             ) {
-                CommonImage(data = image, modifier = Modifier.size(30.dp).clip(CircleShape))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = msg.message ?: "",
+                    text = msg.payload ?: "",
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(color).padding(12.dp),
                     color = Color.Black,
                     fontWeight = FontWeight.Bold
