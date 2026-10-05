@@ -12,12 +12,13 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.umang.chatapp.R
 import com.umang.chatapp.presentation.navigation.DestinationScreen
+import com.umang.chatapp.ui.theme.Elevation
+import com.umang.chatapp.ui.theme.IconSize
+import com.umang.chatapp.ui.theme.VidChatTheme
 
 enum class BottomNavigationItem(val icon: Int, val navDestination: DestinationScreen) {
     ChatList(R.drawable.chaticon, DestinationScreen.ChatList),
@@ -35,29 +36,30 @@ fun BottomNavigationMenu(
             .fillMaxWidth()
             .wrapContentHeight()
             .navigationBarsPadding(),
-        containerColor = Color(0xFF000000),
+        containerColor = VidChatTheme.colors.navBarContainer,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 10.dp
+        tonalElevation = Elevation.Level2
     ) {
         BottomNavigationItem.entries.forEach { item ->
+            val selected = selectedItem == item
             NavigationBarItem(
-                selected = selectedItem == item,
+                selected = selected,
                 onClick = { navController.navigate(item.navDestination.route) },
                 icon = {
                     Icon(
                         painter = painterResource(id = item.icon),
-                        modifier = Modifier.size(25.dp),
-                        contentDescription = item.navDestination.route,
-                        tint = if (selectedItem == item) Color(0xFFD8D801) else Color.White
+                        modifier = Modifier.size(IconSize.Default),
+                        contentDescription = item.navDestination.route
                     )
                 },
-                label = {
-                    Text(
-                        item.name,
-                        color = if (selectedItem == item) Color(0xFFD8D801) else Color.White
-                    )
-                },
-                colors = NavigationBarItemDefaults.colors(indicatorColor = Color.Transparent)
+                label = { Text(text = item.name, style = MaterialTheme.typography.labelMedium) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = VidChatTheme.colors.navItemSelected,
+                    selectedTextColor = VidChatTheme.colors.navItemSelected,
+                    unselectedIconColor = VidChatTheme.colors.navItemUnselected,
+                    unselectedTextColor = VidChatTheme.colors.navItemUnselected,
+                    indicatorColor = VidChatTheme.colors.navIndicator
+                )
             )
         }
     }

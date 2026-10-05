@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Window theme for the cold-start frame, before Compose draws anything.
+
+    It only needs to agree with ui/theme/Theme.kt's light scheme so launching
+    the app doesn't flash a default grey/black rectangle at the Sky Blue brand.
+-->
 <resources>
 
-    <style name="Theme.ChatApp" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.ChatApp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/neutral_50</item>
+        <item name="android:statusBarColor">@color/sky_blue_500</item>
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
 </resources>

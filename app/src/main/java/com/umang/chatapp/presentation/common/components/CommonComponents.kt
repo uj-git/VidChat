@@ -7,20 +7,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,21 +31,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
-import coil.request.ImageRequest
-import coil.transform.CircleCropTransformation
 import com.umang.chatapp.domain.model.Event
 import com.umang.chatapp.presentation.auth.AuthViewModel
 import com.umang.chatapp.presentation.navigation.DestinationScreen
+import com.umang.chatapp.ui.theme.BorderWidth
+import com.umang.chatapp.ui.theme.ComponentSize
+import com.umang.chatapp.ui.theme.Elevation
+import com.umang.chatapp.ui.theme.Opacity
+import com.umang.chatapp.ui.theme.Spacing
+import com.umang.chatapp.ui.theme.VidChatTheme
 
 fun navigateTo(navController: NavController, route: String) {
     navController.navigate(route) {
@@ -54,16 +58,14 @@ fun navigateTo(navController: NavController, route: String) {
 
 @Composable
 fun CommonProgressBar() {
-    Row(
+    Box(
         modifier = Modifier
-            .alpha(0.5f)
-            .background(Color.LightGray)
-            .clickable(enabled = false) {}
-            .fillMaxSize(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
+            .fillMaxSize()
+            .background(VidChatTheme.colors.blockingScrim.copy(alpha = Opacity.Scrim))
+            .clickable(enabled = false) {},
+        contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator()
+        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -88,13 +90,11 @@ fun CheckSignedIn(viewModel: AuthViewModel, navController: NavController) {
 }
 
 @Composable
-fun CommonDivider() {
-    Divider(
-        color = Color.LightGray,
-        thickness = 1.dp,
-        modifier = Modifier
-            .alpha(0.3f)
-            .padding(top = 8.dp, bottom = 8.dp)
+fun CommonDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(
+        modifier = modifier.padding(vertical = Spacing.Small),
+        thickness = BorderWidth.Hairline,
+        color = MaterialTheme.colorScheme.outlineVariant
     )
 }
 
@@ -104,73 +104,171 @@ fun CommonImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop
 ) {
-    val painter = rememberAsyncImagePainter(model = data)
     Image(
-        painter = painter,
+        painter = rememberAsyncImagePainter(model = data),
         contentDescription = null,
         modifier = modifier
-            .fillMaxSize()
             .clip(CircleShape)
-            .border(BorderStroke(2.dp, Color.Gray), shape = CircleShape),
+            .border(
+                BorderStroke(BorderWidth.Thin, VidChatTheme.colors.avatarRing),
+                shape = CircleShape
+            ),
         contentScale = contentScale
     )
 }
 
+/**
+ * Circular avatar that degrades to the contact's initials rather than an empty
+ * ring. Profile images aren't wired to the backend yet, so the initials path is
+ * the one actually on screen today.
+ */
 @Composable
-fun TitleText(text: String) {
-    Text(
-        text = text,
-        fontWeight = FontWeight.Bold,
-        fontSize = 35.sp,
-        modifier = Modifier.padding(8.dp)
-    )
-}
-
-@Composable
-fun CommonRow(imageUrl: String?, name: String?) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically
+fun UserAvatar(
+    name: String?,
+    imageUrl: String? = null,
+    size: Dp = ComponentSize.AvatarDefault,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center
     ) {
-        Image(
-            painter = rememberAsyncImagePainter(
-                ImageRequest.Builder(LocalContext.current).data(data = imageUrl)
-                    .apply { transformations(CircleCropTransformation()) }.build()
-            ),
-            contentDescription = null,
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .size(50.dp)
-        )
-        Spacer(modifier = Modifier.width(16.dp))
-        Column(modifier = Modifier.align(Alignment.CenterVertically)) {
-            if (name != null) {
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+        if (!imageUrl.isNullOrBlank()) {
+            Image(
+                painter = rememberAsyncImagePainter(model = imageUrl),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        } else {
+            Text(
+                text = initialsOf(name),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
         }
     }
 }
 
+private fun initialsOf(name: String?): String {
+    val words = name?.trim()?.split(' ', '.', '_', '-')?.filter { it.isNotBlank() }.orEmpty()
+    return when {
+        words.isEmpty() -> "?"
+        words.size == 1 -> words[0].take(2).uppercase()
+        else -> "${words[0].first()}${words[1].first()}".uppercase()
+    }
+}
+
+/** Screen-level section heading, e.g. "Chats" above the conversation list. */
 @Composable
-fun ChatCard(imageUrl: String?, name: String?, onClick: () -> Unit) {
+fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.headlineSmall,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = modifier.padding(horizontal = Spacing.Default, vertical = Spacing.Medium)
+    )
+}
+
+/** The standard "nothing here yet" placeholder: icon, headline, and a nudge. */
+@Composable
+fun EmptyState(
+    icon: ImageVector,
+    title: String,
+    subtitle: String? = null,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(Spacing.Huge),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(ComponentSize.AvatarLarge)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
+        Spacer(modifier = Modifier.height(Spacing.Default))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        if (subtitle != null) {
+            Spacer(modifier = Modifier.height(Spacing.ExtraSmall))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/**
+ * One row in a list of people — avatar, primary label, optional secondary line.
+ * Shared by the chat list and the status list so both stay visually identical.
+ */
+@Composable
+fun ConversationRow(
+    name: String?,
+    subtitle: String? = null,
+    imageUrl: String? = null,
+    trailing: @Composable (() -> Unit)? = null,
+    onClick: () -> Unit
+) {
     Card(
         modifier = Modifier
-            .padding(5.dp)
-            .clickable { onClick() }
-            .fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.Medium, vertical = Spacing.ExtraSmall)
+            .clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface
         ),
-        elevation = CardDefaults.cardElevation(8.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = Elevation.Level1)
     ) {
-        CommonRow(imageUrl = imageUrl, name = name)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing.Medium),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            UserAvatar(name = name, imageUrl = imageUrl)
+            Spacer(modifier = Modifier.width(Spacing.Medium))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = name.orEmpty(),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            trailing?.invoke()
+        }
     }
 }

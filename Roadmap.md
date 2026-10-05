@@ -48,6 +48,11 @@ Replace the current fake state (`remember { mutableStateOf() }` toggles, static 
 ### D5. Disconnect/call-end handling
 Handle the app backgrounding, network drops, and explicit `CALL_END` messages — clean up the WebRTC peer connection and reset call UI state correctly in all three cases.
 
+## Phase U — Design system + UI pass (done; ran out of band)
+Not originally in this roadmap — slotted in after C2 because every later phase adds UI, and adding it on top of four conflicting hardcoded brand colours would have multiplied the problem. Token files under `ui/theme/` (`Color.kt`, `Type.kt`, `Dimens.kt`, `Shape.kt`), Sky Blue primary / White secondary, Material You removed, every screen rebuilt on the tokens, shared components extracted to `presentation/common/components/`. See `Design-System.md`.
+
+Phases C3–C5 and D4 should now *consume* this rather than restyle anything: typing indicators, receipts and presence all have roles or components waiting for them (`online`/`offline`, `bubbleTimestamp`, `MessageBubble`'s delivery ticks).
+
 ## Phase E — Cleanup
 ### E1. Remove Group Chat and Status from navigation
 Per `PRD.md` — pull from the nav graph, leave the code in place, don't delete.

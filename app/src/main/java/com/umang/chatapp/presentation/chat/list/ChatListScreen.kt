@@ -1,14 +1,13 @@
 package com.umang.chatapp.presentation.chat.list
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,21 +30,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.umang.chatapp.R
 import com.umang.chatapp.domain.model.displayLabel
 import com.umang.chatapp.presentation.common.components.BottomNavigationItem
 import com.umang.chatapp.presentation.common.components.BottomNavigationMenu
-import com.umang.chatapp.presentation.common.components.ChatCard
 import com.umang.chatapp.presentation.common.components.CommonProgressBar
+import com.umang.chatapp.presentation.common.components.ConversationRow
+import com.umang.chatapp.presentation.common.components.EmptyState
+import com.umang.chatapp.presentation.common.components.SectionTitle
 import com.umang.chatapp.presentation.common.components.navigateTo
 import com.umang.chatapp.presentation.navigation.DestinationScreen
+import com.umang.chatapp.ui.theme.ComponentSize
+import com.umang.chatapp.ui.theme.Spacing
+import com.umang.chatapp.ui.theme.VidChatTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,27 +62,41 @@ fun ChatListScreen(
     val chats = chatListViewModel.chats.value
 
     Scaffold(
-        modifier = Modifier.navigationBarsPadding(),
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                modifier = Modifier.shadow(25.dp),
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xE6D1C021)),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = VidChatTheme.colors.topBarContainer,
+                    titleContentColor = VidChatTheme.colors.onTopBarContainer,
+                    actionIconContentColor = VidChatTheme.colors.onTopBarContainer
+                ),
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Start) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(id = R.drawable.logo),
-                            contentDescription = "Chat Logo",
-                            modifier = Modifier.size(50.dp).clip(CircleShape)
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(ComponentSize.LogoSmall)
+                                .clip(CircleShape)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "VidChat", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimary)
+                        Spacer(modifier = Modifier.width(Spacing.Medium))
+                        Text(text = "VidChat", style = MaterialTheme.typography.titleLarge)
                     }
                 },
                 actions = {
                     IconButton(onClick = { navigateTo(navController, DestinationScreen.Contacts.route) }) {
-                        Icon(imageVector = Icons.Default.Contacts, contentDescription = "Contacts", tint = MaterialTheme.colorScheme.onPrimary)
+                        Icon(
+                            imageVector = Icons.Default.Contacts,
+                            contentDescription = "Contacts"
+                        )
                     }
                 }
+            )
+        },
+        bottomBar = {
+            BottomNavigationMenu(
+                selectedItem = BottomNavigationItem.ChatList,
+                navController = navController
             )
         }
     ) { padding ->
@@ -90,29 +104,42 @@ fun ChatListScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .navigationBarsPadding()
-                .background(Color(0xFFCCCCC2))
         ) {
-            Text(text = "Chats", fontWeight = FontWeight.Bold, fontSize = 25.sp, modifier = Modifier.padding(8.dp))
+            SectionTitle(text = "Chats")
 
             if (chats.isEmpty()) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text(text = "No Chats Available — add a contact to start one")
+                    EmptyState(
+                        icon = Icons.Outlined.ChatBubbleOutline,
+                        title = "No chats yet",
+                        subtitle = "Add a contact to start a conversation"
+                    )
                 }
             } else {
-                LazyColumn(modifier = Modifier.weight(1f)) {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = Spacing.Small)
+                ) {
                     items(chats, key = { it.contactId }) { contact ->
-                        ChatCard(imageUrl = null, name = contact.displayLabel) {
-                            navigateTo(navController, DestinationScreen.SingleChat.createRoute(contact.phoneNumber))
-                        }
+                        ConversationRow(
+                            name = contact.displayLabel,
+                            subtitle = contact.phoneNumber,
+                            onClick = {
+                                navigateTo(
+                                    navController,
+                                    DestinationScreen.SingleChat.createRoute(contact.phoneNumber)
+                                )
+                            }
+                        )
                     }
                 }
             }
-            BottomNavigationMenu(selectedItem = BottomNavigationItem.ChatList, navController = navController)
         }
     }
 }

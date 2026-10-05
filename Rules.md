@@ -3,6 +3,16 @@
 ## Architecture — preserve what's already good
 The existing layering (`presentation/*ViewModel` → `domain/repository` interface → `data/repository/*Impl`) is clean and correctly followed today — screens hold no direct Firebase calls. **Keep this exact shape.** New backend-integrated repositories implement the same domain interfaces; ViewModels and screens should need minimal-to-no changes for well-abstracted features. Where a domain interface leaks Firebase-specific concepts (e.g., anything shaped around Firestore documents/snapshots), the interface itself needs revising — don't just swap the implementation underneath a leaky abstraction.
 
+## UI — go through the design system, always
+Full reference: `Design-System.md`. The non-negotiable part:
+
+- **No colour literal, `.sp`, or `.dp` anywhere in `presentation/`.** Colour literals live only in `ui/theme/Color.kt`, `.sp` only in `Type.kt`, `.dp` only in `Dimens.kt`/`Shape.kt`. Screens read `MaterialTheme.colorScheme.*`, `VidChatTheme.colors.*`, `MaterialTheme.typography.*`, `Spacing.*`, `IconSize.*`, `ComponentSize.*`. (`Color.Transparent` is fine — it means "no colour".)
+- **A new colour need means a new named role, not a palette reference at the call site.** If a screen wants `SkyBlue300` directly, a role is missing from `VidChatColors` — add it there. Reaching into the palette from a screen is how the previous four-different-spellings-of-one-brand-colour mess happened.
+- **Don't re-enable dynamic colour / Material You.** It was removed deliberately, not defaulted off — see `Decisions.md`.
+- **Check `presentation/common/components/` before writing a new component.** `UserAvatar`, `ConversationRow`, `EmptyState`, `SectionTitle`, `MessageBubble`, `MessageInputBar`, and the `auth/AuthComponents.kt` set already exist. A screen must never import another screen's composables — if two screens need the same thing, it belongs in `common/components/`.
+- **Wire `ShowEventToast` into any new screen with a ViewModel `event` from the start** (see the error-surfacing entry in `Decisions.md` and bug #4 in `Memory.md`).
+- Keep `res/values/colors.xml` and `res/values-night/themes.xml` in sync with `Color.kt` — they exist only for the cold-start window frame, which Compose can't style.
+
 ## Networking layer (new — doesn't exist yet)
 - One HTTP client (Retrofit or OkHttp + a serialization library) for all REST calls, with a single `AuthInterceptor` attaching `Authorization: Bearer <jwt>` to every request except register/login.
 - **JWT storage must be secure** — `EncryptedSharedPreferences` or Android Keystore-backed storage, never plain `SharedPreferences`. This mirrors the same "never store secrets carelessly" principle already applied on the backend side.

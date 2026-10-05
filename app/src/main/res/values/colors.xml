@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    XML mirror of the Compose palette in ui/theme/Color.kt.
+
+    These exist only for the things Compose cannot style: the Android window
+    theme that paints before the first frame, and the adaptive launcher icon.
+    Keep the hex values in sync with Color.kt — same names, same ramp steps.
+-->
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
-    <color name="black">#FF000000</color>
+    <!-- Brand ramp: Sky Blue -->
+    <color name="sky_blue_100">#FFE0F2FE</color>
+    <color name="sky_blue_500">#FF0EA5E9</color>
+    <color name="sky_blue_700">#FF0369A1</color>
+    <color name="sky_blue_900">#FF0C4A6E</color>
+
+    <!-- Neutral ramp -->
     <color name="white">#FFFFFFFF</color>
+    <color name="neutral_50">#FFF8FAFC</color>
+    <color name="neutral_800">#FF1E293B</color>
+    <color name="neutral_900">#FF0F172A</color>
+    <color name="black">#FF000000</color>
 </resources>

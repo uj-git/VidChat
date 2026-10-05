@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Dark counterpart of values/themes.xml — agrees with ui/theme/Theme.kt's
+    dark scheme (background = neutral_900, top bar = neutral_800).
+-->
+<resources>
+
+    <style name="Theme.ChatApp" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/neutral_900</item>
+        <item name="android:statusBarColor">@color/neutral_800</item>
+        <item name="android:navigationBarColor">@color/neutral_800</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
