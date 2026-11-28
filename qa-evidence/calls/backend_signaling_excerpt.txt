@@ -1,0 +1,84 @@
+2026-11-28T15:51:38.895c-1] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T15:52:25.529c-5] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T15:58:15.038c-9] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:02:32.962c-7] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:02:43.813c-1] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:12:55.763c-9] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:13:06.337c-3] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:14:36.286c-6] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T16:16:00.157c-3] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T16:16:05.369c-7] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1000, reason=null])
+2026-11-28T16:25:31.256c-2] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:26:17.815c-8] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T16:26:43.692c-6] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T16:27:35.476c-7] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T16:27:50.909c-4] o.u.s.impl.PushNotificationServiceImpl   : [PUSH-STUB] Would push to 9100000002: CHAT from 9100000001
+2026-11-28T16:29:00.480c-9] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:29:10.603c-5] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:30:46.169c-5] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST 28fc91d1-c34b-44f9-b477-e0467e45d77c from 9100000003 to 9100000001: callee offline, ringing via push
+2026-11-28T16:30:46.171c-5] o.u.s.impl.PushNotificationServiceImpl   : [PUSH-STUB] Would push to 9100000001: CALL_REQUEST 28fc91d1-c34b-44f9-b477-e0467e45d77c from 9100000003
+2026-11-28T16:30:55.331c-7] o.uj777.websocket.CallSignalingRouter    : Replaying CALL_REQUEST 28fc91d1-c34b-44f9-b477-e0467e45d77c from 9100000003 to 9100000001
+2026-11-28T16:31:26.170c-4] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000003 (CloseStatus[code=1000, reason=null])
+2026-11-28T16:31:28.764c-8] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T16:32:17.436c-7] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST 0cd9073f-62c5-45d0-815f-127aba3e6268 from 9100000003 to 9100000001: callee offline, ringing via push
+2026-11-28T16:32:17.437c-7] o.u.s.impl.PushNotificationServiceImpl   : [PUSH-STUB] Would push to 9100000001: CALL_REQUEST 0cd9073f-62c5-45d0-815f-127aba3e6268 from 9100000003
+2026-11-28T16:32:17.837c-5] o.uj777.websocket.CallSignalingRouter    : Replaying CALL_REQUEST 0cd9073f-62c5-45d0-815f-127aba3e6268 from 9100000003 to 9100000001
+2026-11-28T16:32:56.946c-5] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:32:59.164c-1] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T16:32:59.648c-2] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST 7ca810b8-3d62-4640-9206-1e23408ec2f8 from 9100000003 to 9100000002: callee offline, ringing via push
+2026-11-28T16:32:59.649c-2] o.u.s.impl.PushNotificationServiceImpl   : [PUSH-STUB] Would push to 9100000002: CALL_REQUEST 7ca810b8-3d62-4640-9206-1e23408ec2f8 from 9100000003
+2026-11-28T16:33:02.065c-4] o.uj777.websocket.CallSignalingRouter    : Replaying CALL_REQUEST 7ca810b8-3d62-4640-9206-1e23408ec2f8 from 9100000003 to 9100000002
+2026-11-28T16:33:44.653g-2] o.uj777.websocket.CallSignalingRouter    : Call 7ca810b8-3d62-4640-9206-1e23408ec2f8 from 9100000003 to 9100000002 not answered within 45s
+2026-11-28T16:33:47.173c-1] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T16:34:02.539c-2] o.uj777.websocket.ChatWebSocketHandler   : Stale connection closed for 9100000003 (a newer session is registered)
+2026-11-28T16:34:02.540c-4] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000003 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:34:14.728c-7] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST fba4808a-c86c-4bd4-9a95-d842a1638a19 from 9100000003 to 9100000002: callee offline, ringing via push
+2026-11-28T16:34:14.729c-7] o.u.s.impl.PushNotificationServiceImpl   : [PUSH-STUB] Would push to 9100000002: CALL_REQUEST fba4808a-c86c-4bd4-9a95-d842a1638a19 from 9100000003
+2026-11-28T16:34:17.054c-5] o.uj777.websocket.CallSignalingRouter    : Replaying CALL_REQUEST fba4808a-c86c-4bd4-9a95-d842a1638a19 from 9100000003 to 9100000002
+2026-11-28T16:34:50.291c-4] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T16:35:13.790c-7] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST 9affe976-43df-42bd-9a31-85517d996a60 from 9100000003 to 9100000001: callee offline, ringing via push
+2026-11-28T16:35:13.791c-7] o.u.s.impl.PushNotificationServiceImpl   : [PUSH-STUB] Would push to 9100000001: CALL_REQUEST 9affe976-43df-42bd-9a31-85517d996a60 from 9100000003
+2026-11-28T16:35:20.725-10] o.uj777.websocket.CallSignalingRouter    : Replaying CALL_REQUEST 9affe976-43df-42bd-9a31-85517d996a60 from 9100000003 to 9100000001
+2026-11-28T16:35:38.654c-7] o.uj777.websocket.ChatWebSocketHandler   : Stale connection closed for 9100000003 (a newer session is registered)
+2026-11-28T16:35:38.656c-3] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000003 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:36:14.860c-7] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T16:37:38.816-10] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000003 (CloseStatus[code=1000, reason=null])
+2026-11-28T16:44:29.004c-2] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:44:33.285c-3] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:46:33.745c-9] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:46:37.671c-6] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:52:57.086c-5] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T16:52:57.086c-3] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
+2026-11-28T17:06:52.993c-2] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T17:06:52.993c-4] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
+2026-11-28T17:06:52.997c-7] o.u.exception.GlobalExceptionHandler     : Unhandled exception
+2026-11-28T17:07:30.685c-4] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T17:08:46.854c-4] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T17:11:09.803c-4] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST fc617c66-6e83-4318-ae31-b5200cc6936c from 9100000003 to 9100000001: busy
+2026-11-28T17:11:12.806c-6] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000003 (CloseStatus[code=1000, reason=null])
+2026-11-28T17:11:20.359c-9] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T17:12:22.261g-2] o.uj777.websocket.CallSignalingRouter    : Call 7acbd8e0-5f0c-4d9f-adda-83ceac2c11cb from 9100000001 to 9100000002 not answered within 45s
+2026-11-28T17:12:22.262c-9] o.uj777.websocket.CallSignalingRouter    : Rejected CALL_END from 9100000001 for call 7acbd8e0-5f0c-4d9f-adda-83ceac2c11cb: CALL_NOT_FOUND
+2026-11-28T17:12:22.274c-2] o.uj777.websocket.CallSignalingRouter    : Rejected CALL_END from 9100000002 for call 7acbd8e0-5f0c-4d9f-adda-83ceac2c11cb: CALL_NOT_FOUND
+2026-11-28T17:13:55.820c-8] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
+2026-11-28T17:14:00.123c-3] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T17:14:44.960c-9] org.uj777.websocket.ChatMessageRouter    : Dropped CHAT 98e21742-edc7-45a0-8ca9-a0ba83369443 from 9100000001: blocked by recipient
+2026-11-28T17:14:55.392c-6] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST 8cef915b-3bd8-4c60-8cf5-744f46f137c4 from 9100000001 to 9100000002: blocked by callee, suppressed
+2026-11-28T17:16:24.452c-5] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST 5b084b1f-5bd9-4589-9621-2f31171de5c9 from 9100000001 to 9100000002: blocked by callee, suppressed
+2026-11-28T17:17:09.460g-2] o.uj777.websocket.CallSignalingRouter    : Call 5b084b1f-5bd9-4589-9621-2f31171de5c9 from 9100000001 to 9100000002 not answered within 45s
+2026-11-28T17:17:09.461c-3] o.uj777.websocket.CallSignalingRouter    : Rejected CALL_END from 9100000001 for call 5b084b1f-5bd9-4589-9621-2f31171de5c9: CALL_NOT_FOUND
+2026-11-28T17:17:34.582c-2] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
+2026-11-28T17:17:38.575c-3] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T17:18:03.600c-5] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST 6e525191-2b41-4d18-9567-c2ed62baa0fb from 9100000001 to 9100000002: callee offline, ringing via push
+2026-11-28T17:18:03.620c-5] o.u.s.impl.PushNotificationServiceImpl   : [PUSH-STUB] Would push to 9100000002: CALL_REQUEST 6e525191-2b41-4d18-9567-c2ed62baa0fb from 9100000001
+2026-11-28T17:18:05.828c-6] o.uj777.websocket.CallSignalingRouter    : Replaying CALL_REQUEST 6e525191-2b41-4d18-9567-c2ed62baa0fb from 9100000001 to 9100000002
+2026-11-28T17:19:16.337c-9] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T17:24:51.799c-7] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST 75c569bf-da46-43b8-8216-f239f0f79511 from 9100000001 to 9100000002: callee offline, ringing via push
+2026-11-28T17:24:51.803c-7] o.u.s.impl.PushNotificationServiceImpl   : [PUSH-STUB] Would push to 9100000002: CALL_REQUEST 75c569bf-da46-43b8-8216-f239f0f79511 from 9100000001
+2026-11-28T17:25:05.876c-2] o.uj777.websocket.CallSignalingRouter    : Replaying CALL_REQUEST 75c569bf-da46-43b8-8216-f239f0f79511 from 9100000001 to 9100000002
+2026-11-28T17:25:48.778-10] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1006, reason=null])
+2026-11-28T17:26:04.605c-5] o.uj777.websocket.CallSignalingRouter    : CALL_REQUEST 66e17035-0ea6-467b-b479-0d021b06e891 from 9100000001 to 9100000002: callee offline, ringing via push
+2026-11-28T17:26:04.608c-5] o.u.s.impl.PushNotificationServiceImpl   : [PUSH-STUB] Would push to 9100000002: CALL_REQUEST 66e17035-0ea6-467b-b479-0d021b06e891 from 9100000001
+2026-11-28T17:26:06.922c-6] o.uj777.websocket.CallSignalingRouter    : Replaying CALL_REQUEST 66e17035-0ea6-467b-b479-0d021b06e891 from 9100000001 to 9100000002
+2026-11-28T17:26:30.949c-4] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000002 (CloseStatus[code=1000, reason=Client disconnect])
+2026-11-28T17:26:41.599c-6] o.uj777.websocket.ChatWebSocketHandler   : Connection closed for 9100000001 (CloseStatus[code=1006, reason=null])
