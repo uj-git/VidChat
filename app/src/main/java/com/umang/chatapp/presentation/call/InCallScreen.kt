@@ -119,7 +119,7 @@ fun InCallScreen(
             )
         }
 
-        CallControlsRow(
+        if (state !is CallState.Ended) CallControlsRow(
             isVideo = isVideo,
             controls = controls,
             onToggleMic = onToggleMic,
