@@ -82,6 +82,17 @@ class CallActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * If the call service couldn't be started from the background (a push without the FCM exemption),
+     * the full-screen notification still brought us here. Now the app is visible, so start it: that is
+     * what plays the ringtone and keeps the call alive if the user leaves this screen.
+     */
+    override fun onStart() {
+        super.onStart()
+        val state = viewModel.state.value
+        if (state is CallState.WithCall && state !is CallState.Ended) CallService.refreshFromForeground(this)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handle(intent)
