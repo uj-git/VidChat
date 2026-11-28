@@ -7,6 +7,7 @@ import com.umang.chatapp.data.remote.api.AuthApi
 import com.umang.chatapp.data.remote.dto.LoginRequestDto
 import com.umang.chatapp.data.remote.dto.RegisterRequestDto
 import com.umang.chatapp.data.remote.toReadableMessage
+import com.umang.chatapp.data.remote.websocket.ConnectionLifecycle
 import com.umang.chatapp.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.Flow
 import retrofit2.HttpException
@@ -18,7 +19,8 @@ class AuthRepositoryImpl @Inject constructor(
     private val authApi: AuthApi,
     private val tokenManager: TokenManager,
     private val moshi: Moshi,
-    sessionEvents: SessionEvents,
+    private val connectionLifecycle: ConnectionLifecycle,
+    private val sessionEvents: SessionEvents,
 ) : AuthRepository {
 
     override val isSignedIn: Boolean get() = tokenManager.token != null
@@ -29,15 +31,19 @@ class AuthRepositoryImpl @Inject constructor(
         runCatching {
             val response = authApi.register(RegisterRequestDto(phoneNumber, username, password))
             tokenManager.saveSession(response.token, response.userId, response.phoneNumber)
+            connectionLifecycle.onSignedIn()
         }.recoverCatching { e -> throw mapError(e) }
 
     override suspend fun login(identifier: String, password: String): Result<Unit> = runCatching {
         val response = authApi.login(LoginRequestDto(identifier, password))
         tokenManager.saveSession(response.token, response.userId, response.phoneNumber)
+        connectionLifecycle.onSignedIn()
     }.recoverCatching { e -> throw mapError(e) }
 
     override fun logout() {
+        connectionLifecycle.onSignedOut()
         tokenManager.clearSession()
+        sessionEvents.notifyLoggedOut()
     }
 
     private fun mapError(e: Throwable): Throwable =

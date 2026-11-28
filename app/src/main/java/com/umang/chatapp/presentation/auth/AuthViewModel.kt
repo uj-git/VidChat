@@ -3,7 +3,6 @@ package com.umang.chatapp.presentation.auth
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.umang.chatapp.data.remote.websocket.WebSocketManager
 import com.umang.chatapp.domain.model.Event
 import com.umang.chatapp.domain.model.UserData
 import com.umang.chatapp.domain.repository.AuthRepository
@@ -16,7 +15,6 @@ import javax.inject.Inject
 class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val profileRepository: ProfileRepository,
-    private val webSocketManager: WebSocketManager,
 ) : ViewModel() {
 
     val userData = mutableStateOf<UserData?>(null)
@@ -27,12 +25,12 @@ class AuthViewModel @Inject constructor(
     init {
         if (signIn.value) {
             refreshProfile()
-            webSocketManager.connect()
         }
+        // The socket follows the session on its own (AuthRepository/ConnectionLifecycle); this
+        // ViewModel only has to leave the authenticated UI.
         viewModelScope.launch {
             authRepository.sessionExpired.collect {
                 if (!signIn.value) return@collect
-                webSocketManager.disconnect()
                 signIn.value = false
                 userData.value = null
                 inProgress.value = false
@@ -48,7 +46,6 @@ class AuthViewModel @Inject constructor(
                 .onSuccess {
                     signIn.value = true
                     refreshProfile()
-                    webSocketManager.connect()
                 }
                 .onFailure { handleError(it) }
         }
@@ -61,14 +58,12 @@ class AuthViewModel @Inject constructor(
                 .onSuccess {
                     signIn.value = true
                     refreshProfile()
-                    webSocketManager.connect()
                 }
                 .onFailure { handleError(it) }
         }
     }
 
     fun logOut() {
-        webSocketManager.disconnect()
         authRepository.logout()
         signIn.value = false
         userData.value = null

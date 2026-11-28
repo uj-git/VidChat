@@ -53,6 +53,9 @@ object NetworkModule {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
+            // WebSocket keepalive: a socket whose network silently died fails within ~2 intervals
+            // instead of looking connected until the next write, which is what triggers a reconnect.
+            .pingInterval(20, TimeUnit.SECONDS)
             .build()
     }
 

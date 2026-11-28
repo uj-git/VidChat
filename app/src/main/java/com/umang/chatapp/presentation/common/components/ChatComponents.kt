@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -134,14 +135,14 @@ fun MessageBubble(
     }
 }
 
-/** One tick for SENT, two for DELIVERED, two at full strength for SEEN. */
+/** A clock while unacked, one tick for SENT, two for DELIVERED, two at full strength for SEEN. */
 @Composable
 private fun DeliveryTicks(status: DeliveryStatus, tint: Color) {
     Icon(
-        imageVector = if (status == DeliveryStatus.SENT) {
-            Icons.Default.Check
-        } else {
-            Icons.Default.DoneAll
+        imageVector = when (status) {
+            DeliveryStatus.PENDING -> Icons.Default.Schedule
+            DeliveryStatus.SENT -> Icons.Default.Check
+            DeliveryStatus.DELIVERED, DeliveryStatus.SEEN -> Icons.Default.DoneAll
         },
         contentDescription = status.name,
         tint = tint.copy(
