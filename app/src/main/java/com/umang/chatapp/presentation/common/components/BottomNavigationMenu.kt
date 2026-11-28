@@ -20,10 +20,10 @@ import com.umang.chatapp.ui.theme.Elevation
 import com.umang.chatapp.ui.theme.IconSize
 import com.umang.chatapp.ui.theme.VidChatTheme
 
-enum class BottomNavigationItem(val icon: Int, val navDestination: DestinationScreen) {
-    ChatList(R.drawable.chaticon, DestinationScreen.ChatList),
-    StatusList(R.drawable.status, DestinationScreen.StatusList),
-    Profile(R.drawable.profile, DestinationScreen.Profile)
+// Status is cut from v1 (PRD.md), so it has no tab.
+enum class BottomNavigationItem(val icon: Int, val label: String, val navDestination: DestinationScreen) {
+    ChatList(R.drawable.chaticon, "Chats", DestinationScreen.ChatList),
+    Profile(R.drawable.profile, "Profile", DestinationScreen.Profile)
 }
 
 @Composable
@@ -44,15 +44,15 @@ fun BottomNavigationMenu(
             val selected = selectedItem == item
             NavigationBarItem(
                 selected = selected,
-                onClick = { navController.navigate(item.navDestination.route) },
+                onClick = { if (!selected) navigateTo(navController, item.navDestination.route) },
                 icon = {
                     Icon(
                         painter = painterResource(id = item.icon),
                         modifier = Modifier.size(IconSize.Default),
-                        contentDescription = item.navDestination.route
+                        contentDescription = item.label
                     )
                 },
-                label = { Text(text = item.name, style = MaterialTheme.typography.labelMedium) },
+                label = { Text(text = item.label, style = MaterialTheme.typography.labelMedium) },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = VidChatTheme.colors.navItemSelected,
                     selectedTextColor = VidChatTheme.colors.navItemSelected,

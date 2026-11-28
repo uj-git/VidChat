@@ -29,6 +29,16 @@ class AuthViewModel @Inject constructor(
             refreshProfile()
             webSocketManager.connect()
         }
+        viewModelScope.launch {
+            authRepository.sessionExpired.collect {
+                if (!signIn.value) return@collect
+                webSocketManager.disconnect()
+                signIn.value = false
+                userData.value = null
+                inProgress.value = false
+                event.value = Event("Your session expired. Please log in again.")
+            }
+        }
     }
 
     fun register(phoneNumber: String, username: String, password: String) {

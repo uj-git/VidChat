@@ -1,6 +1,5 @@
 package com.umang.chatapp.presentation.chat.single
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,9 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavController
 import com.umang.chatapp.domain.model.ChatMessage
-import com.umang.chatapp.domain.model.displayLabel
 import com.umang.chatapp.presentation.auth.AuthViewModel
-import com.umang.chatapp.presentation.chat.list.ChatListViewModel
 import com.umang.chatapp.presentation.common.components.EmptyState
 import com.umang.chatapp.presentation.common.components.MessageBubble
 import com.umang.chatapp.presentation.common.components.MessageInputBar
@@ -54,7 +51,6 @@ import com.umang.chatapp.ui.theme.VidChatTheme
 @Composable
 fun SingleChatScreen(
     authViewModel: AuthViewModel,
-    chatListViewModel: ChatListViewModel,
     singleChatViewModel: SingleChatViewModel,
     navController: NavController,
     peerPhoneNumber: String
@@ -63,12 +59,12 @@ fun SingleChatScreen(
     var reply by rememberSaveable { mutableStateOf("") }
 
     val myUser = authViewModel.userData.value
-    val peer = chatListViewModel.chats.value.firstOrNull { it.phoneNumber == peerPhoneNumber }
-    val peerName = peer?.displayLabel ?: peerPhoneNumber
+    val peerName = singleChatViewModel.peerName.value ?: peerPhoneNumber
     val chatMessages = singleChatViewModel.chatMessages.value
 
+    // The ViewModel is scoped to this back-stack entry, so there is nothing to tear down on the
+    // way out: system Back and the toolbar arrow both just pop, and the entry's state goes with it.
     LaunchedEffect(Unit) { singleChatViewModel.populateMessages(peerPhoneNumber) }
-    BackHandler { singleChatViewModel.depopulateMessages() }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -76,10 +72,7 @@ fun SingleChatScreen(
             SingleChatHeader(
                 name = peerName,
                 phoneNumber = peerPhoneNumber,
-                onBackClicked = {
-                    navController.popBackStack()
-                    singleChatViewModel.depopulateMessages()
-                },
+                onBackClicked = { navController.popBackStack() },
                 onVideoCallClicked = {
                     navController.navigate(DestinationScreen.VideoCall.createRoute(peerPhoneNumber))
                 },

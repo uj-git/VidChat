@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -6,6 +8,20 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.google.services)
 }
+
+// Backend location. Debug defaults to http://localhost:8080, which a physical device reaches through
+// `adb reverse tcp:8080 tcp:8080` (and an emulator too). Override per machine without touching the build
+// script: `vidchat.debugBaseUrl=http://192.168.1.20:8080` in local.properties, or `-Pvidchat.debugBaseUrl=...`.
+// Release has no sensible default and must be HTTPS; set `vidchat.releaseBaseUrl` the same way.
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
+fun backendProperty(name: String, default: String): String =
+    (project.findProperty(name) as String?) ?: localProperties.getProperty(name) ?: default
+
+fun httpToWs(baseUrl: String): String =
+    baseUrl.trimEnd('/').replaceFirst(Regex("^http"), "ws") + "/ws/chat"
 
 android {
     namespace = "com.umang.chatapp"
@@ -25,7 +41,16 @@ android {
     }
 
     buildTypes {
+        debug {
+            val baseUrl = backendProperty("vidchat.debugBaseUrl", "http://localhost:8080").trimEnd('/')
+            buildConfigField("String", "BASE_URL", "\"$baseUrl/\"")
+            buildConfigField("String", "WS_URL", "\"${httpToWs(baseUrl)}\"")
+        }
         release {
+            val baseUrl = backendProperty("vidchat.releaseBaseUrl", "https://vidchat.invalid").trimEnd('/')
+            require(baseUrl.startsWith("https://")) { "vidchat.releaseBaseUrl must be https:// (got $baseUrl)" }
+            buildConfigField("String", "BASE_URL", "\"$baseUrl/\"")
+            buildConfigField("String", "WS_URL", "\"${httpToWs(baseUrl)}\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -42,6 +67,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {
@@ -61,12 +87,9 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
 
-    // Firebase (versions managed by BOM)
+    // Firebase (versions managed by BOM). Only messaging is added later (FCM); Auth/Firestore/Storage/RTDB
+    // backed the cut Status and Group chat features and the pre-backend login.
     implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth)
-    implementation(libs.firebase.firestore)
-    implementation(libs.firebase.storage)
-    implementation(libs.firebase.database)
 
     // Hilt
     implementation(libs.hilt.android)

@@ -39,8 +39,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.navigation.NavController
-import com.umang.chatapp.domain.model.displayLabel
-import com.umang.chatapp.presentation.chat.list.ChatListViewModel
 import com.umang.chatapp.presentation.common.components.UserAvatar
 import com.umang.chatapp.ui.theme.BorderWidth
 import com.umang.chatapp.ui.theme.ComponentSize
@@ -58,12 +56,10 @@ import com.umang.chatapp.ui.theme.VidChatTheme
 
 @Composable
 fun VideoCallScreen(
-    chatListViewModel: ChatListViewModel,
     navController: NavController,
     peerPhoneNumber: String
 ) {
-    val peer = chatListViewModel.chats.value.firstOrNull { it.phoneNumber == peerPhoneNumber }
-    val peerName = peer?.displayLabel ?: peerPhoneNumber
+    val peerName = peerPhoneNumber
 
     var isMuted by remember { mutableStateOf(false) }
     var isCameraOn by remember { mutableStateOf(true) }

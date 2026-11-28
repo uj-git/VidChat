@@ -1,6 +1,8 @@
 package com.umang.chatapp.di
 
+import android.util.Log
 import com.squareup.moshi.Moshi
+import com.umang.chatapp.BuildConfig
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import com.umang.chatapp.data.remote.AuthInterceptor
 import com.umang.chatapp.data.remote.BASE_URL
@@ -21,6 +23,8 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
+private val TOKEN_QUERY = Regex("token=[^&\\s]+")
+
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
@@ -36,8 +40,12 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(authInterceptor: AuthInterceptor): OkHttpClient {
-        val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+        // The WebSocket handshake carries the JWT as `?token=`, so it would otherwise land in logcat.
+        val logging = HttpLoggingInterceptor { message ->
+            Log.i("OkHttp", message.replace(TOKEN_QUERY, "token=<redacted>"))
+        }.apply {
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+            redactHeader("Authorization")
         }
         return OkHttpClient.Builder()
             .addInterceptor(authInterceptor)

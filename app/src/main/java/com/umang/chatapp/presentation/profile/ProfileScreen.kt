@@ -182,8 +182,8 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(Spacing.ExtraLarge))
             OutlinedButton(
                 onClick = {
+                    // NavGraph sees signIn flip to false and clears the back stack to Login.
                     authViewModel.logOut()
-                    navigateTo(navController, DestinationScreen.Login.route)
                 },
                 modifier = Modifier
                     .fillMaxWidth()

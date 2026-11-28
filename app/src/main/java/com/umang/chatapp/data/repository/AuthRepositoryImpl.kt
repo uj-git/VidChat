@@ -1,12 +1,14 @@
 package com.umang.chatapp.data.repository
 
 import com.squareup.moshi.Moshi
+import com.umang.chatapp.data.local.SessionEvents
 import com.umang.chatapp.data.local.TokenManager
 import com.umang.chatapp.data.remote.api.AuthApi
 import com.umang.chatapp.data.remote.dto.LoginRequestDto
 import com.umang.chatapp.data.remote.dto.RegisterRequestDto
 import com.umang.chatapp.data.remote.toReadableMessage
 import com.umang.chatapp.domain.repository.AuthRepository
+import kotlinx.coroutines.flow.Flow
 import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,10 +18,12 @@ class AuthRepositoryImpl @Inject constructor(
     private val authApi: AuthApi,
     private val tokenManager: TokenManager,
     private val moshi: Moshi,
+    sessionEvents: SessionEvents,
 ) : AuthRepository {
 
     override val isSignedIn: Boolean get() = tokenManager.token != null
     override val currentPhoneNumber: String? get() = tokenManager.phoneNumber
+    override val sessionExpired: Flow<Unit> = sessionEvents.expired
 
     override suspend fun register(phoneNumber: String, username: String, password: String): Result<Unit> =
         runCatching {
