@@ -18,7 +18,6 @@ import com.umang.chatapp.presentation.chat.single.SingleChatScreen
 import com.umang.chatapp.presentation.common.components.ShowEventToast
 import com.umang.chatapp.presentation.contacts.ContactsScreen
 import com.umang.chatapp.presentation.profile.ProfileScreen
-import com.umang.chatapp.presentation.videocall.VideoCallScreen
 
 /**
  * Only [AuthViewModel] lives at the root: it is the session, and Login/SignUp/Profile share it.
@@ -87,10 +86,6 @@ fun NavGraph(openChatWith: String? = null, onOpenChatHandled: () -> Unit = {}) {
                 navController = navController,
                 peerPhoneNumber = peerPhoneNumber
             )
-        }
-        composable(DestinationScreen.VideoCall.route) {
-            val peerPhoneNumber = it.arguments?.getString("peerPhoneNumber") ?: return@composable
-            VideoCallScreen(navController = navController, peerPhoneNumber = peerPhoneNumber)
         }
     }
 }

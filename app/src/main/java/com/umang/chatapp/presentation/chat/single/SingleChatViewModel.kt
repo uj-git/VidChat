@@ -5,12 +5,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.umang.chatapp.domain.model.CallState
 import com.umang.chatapp.domain.model.ChatMessage
 import com.umang.chatapp.domain.model.DeliveryStatus
 import com.umang.chatapp.domain.model.Event
 import com.umang.chatapp.domain.model.Presence
 import com.umang.chatapp.domain.model.displayLabel
 import com.umang.chatapp.domain.repository.AuthRepository
+import com.umang.chatapp.domain.repository.CallRepository
 import com.umang.chatapp.domain.repository.ChatRepository
 import com.umang.chatapp.domain.repository.ContactRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,6 +34,7 @@ class SingleChatViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val chatRepository: ChatRepository,
     private val contactRepository: ContactRepository,
+    private val callRepository: CallRepository,
 ) : ViewModel() {
 
     val peerPhoneNumber: String = checkNotNull(savedStateHandle["peerPhoneNumber"])
@@ -177,6 +180,15 @@ class SingleChatViewModel @Inject constructor(
         // The server never echoes a CHAT back to its sender, so show it now as PENDING; receipts
         // move it forward by id.
         merge(listOf(chatRepository.sendMessage(self, peerPhoneNumber, text.trim())))
+    }
+
+    /** Returns false if a call is already in progress (the screen then just shows that call). */
+    fun startCall(isVideo: Boolean): Boolean {
+        if (callRepository.state.value is CallState.WithCall &&
+            callRepository.state.value !is CallState.Ended
+        ) return false
+        callRepository.startCall(peerPhoneNumber, isVideo)
+        return true
     }
 
     override fun onCleared() {

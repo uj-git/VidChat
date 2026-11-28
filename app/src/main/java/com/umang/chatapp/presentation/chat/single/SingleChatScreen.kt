@@ -1,5 +1,9 @@
 package com.umang.chatapp.presentation.chat.single
 
+import android.Manifest
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +43,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavController
 import com.umang.chatapp.domain.model.ChatMessage
@@ -50,7 +55,7 @@ import com.umang.chatapp.presentation.common.components.ShowEventToast
 import com.umang.chatapp.presentation.common.components.UserAvatar
 import com.umang.chatapp.presentation.common.components.toClockTime
 import com.umang.chatapp.presentation.common.components.toPresenceLabel
-import com.umang.chatapp.presentation.navigation.DestinationScreen
+import com.umang.chatapp.presentation.call.CallActivity
 import com.umang.chatapp.ui.theme.ComponentSize
 import com.umang.chatapp.ui.theme.Spacing
 import com.umang.chatapp.ui.theme.VidChatTheme
@@ -64,6 +69,27 @@ fun SingleChatScreen(
 ) {
     ShowEventToast(singleChatViewModel.event.value)
     var reply by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
+
+    // Calls need the mic; video also asks for the camera but goes ahead without it (receive-only video).
+    var pendingVideoCall by remember { mutableStateOf(false) }
+    val callPermissions = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        if (results[Manifest.permission.RECORD_AUDIO] != true) {
+            Toast.makeText(context, "Microphone permission is needed for calls", Toast.LENGTH_LONG).show()
+            return@rememberLauncherForActivityResult
+        }
+        singleChatViewModel.startCall(pendingVideoCall)
+        CallActivity.show(context)
+    }
+    fun call(video: Boolean) {
+        pendingVideoCall = video
+        callPermissions.launch(
+            if (video) arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA)
+            else arrayOf(Manifest.permission.RECORD_AUDIO)
+        )
+    }
 
     val peerName = singleChatViewModel.peerName.value ?: peerPhoneNumber
     val chatMessages = singleChatViewModel.chatMessages.value
@@ -81,10 +107,8 @@ fun SingleChatScreen(
                 name = peerName,
                 subtitle = subtitle,
                 onBackClicked = { navController.popBackStack() },
-                onVideoCallClicked = {
-                    navController.navigate(DestinationScreen.VideoCall.createRoute(peerPhoneNumber))
-                },
-                onAudioCallClicked = { }
+                onVideoCallClicked = { call(video = true) },
+                onAudioCallClicked = { call(video = false) }
             )
         },
         bottomBar = {

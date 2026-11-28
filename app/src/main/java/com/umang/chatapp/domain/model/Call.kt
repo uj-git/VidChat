@@ -60,3 +60,11 @@ sealed interface CallState {
     /** Terminal; shown briefly, then the manager returns to [Idle]. */
     data class Ended(override val call: CallInfo, val reason: CallEndReason, val detail: String? = null) : WithCall
 }
+
+/** In-call toggles. Speaker defaults on for video and off (earpiece) for voice, like a phone call. */
+data class CallControls(
+    val microphoneMuted: Boolean = false,
+    val cameraOn: Boolean = true,
+    val speakerOn: Boolean = false,
+    val frontCamera: Boolean = true,
+)

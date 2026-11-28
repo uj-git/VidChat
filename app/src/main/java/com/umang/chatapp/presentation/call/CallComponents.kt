@@ -64,7 +64,7 @@ fun CallEndReason.label(detail: String?): String = when (this) {
     CallEndReason.BUSY -> "Busy on another call"
     CallEndReason.MISSED -> "No answer"
     CallEndReason.PEER_DISCONNECTED -> "Connection to the other side was lost"
-    CallEndReason.CONNECTION_LOST -> "You lost your connection"
+    CallEndReason.CONNECTION_LOST -> if (detail == "offline") "You're offline" else "You lost your connection"
     CallEndReason.MEDIA_FAILED -> "Couldn't connect the call"
     CallEndReason.ERROR -> "Call failed" + (detail?.let { " ($it)" } ?: "")
 }

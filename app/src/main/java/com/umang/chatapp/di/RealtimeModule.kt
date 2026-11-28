@@ -1,7 +1,10 @@
 package com.umang.chatapp.di
 
 import com.squareup.moshi.Moshi
+import com.umang.chatapp.data.call.AndroidCallAudio
 import com.umang.chatapp.data.call.CallManager
+import com.umang.chatapp.data.call.RestIceServerProvider
+import com.umang.chatapp.data.call.webrtc.WebRtcCallMediaFactory
 import com.umang.chatapp.data.local.SessionEvents
 import com.umang.chatapp.data.remote.WS_URL
 import com.umang.chatapp.data.remote.websocket.ChatOutbox
@@ -57,7 +60,10 @@ object RealtimeModule {
         webSocketManager: WebSocketManager,
         sessionEvents: SessionEvents,
         @ApplicationScope scope: CoroutineScope,
-    ): CallManager = CallManager(webSocketManager, scope, sessionEvents.ended)
+        iceServers: RestIceServerProvider,
+        mediaFactory: WebRtcCallMediaFactory,
+        audio: AndroidCallAudio,
+    ): CallManager = CallManager(webSocketManager, scope, sessionEvents.ended, iceServers, mediaFactory, audio)
 
     @Provides
     fun provideCallRepository(manager: CallManager): CallRepository = manager

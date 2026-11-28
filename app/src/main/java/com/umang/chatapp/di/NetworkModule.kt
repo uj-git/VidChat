@@ -9,6 +9,7 @@ import com.umang.chatapp.data.remote.BASE_URL
 import com.umang.chatapp.data.remote.InstantJsonAdapter
 import com.umang.chatapp.data.remote.LocalDateTimeJsonAdapter
 import com.umang.chatapp.data.remote.api.AuthApi
+import com.umang.chatapp.data.remote.api.CallApi
 import com.umang.chatapp.data.remote.api.ChatApi
 import com.umang.chatapp.data.remote.api.ContactApi
 import com.umang.chatapp.data.remote.api.UserApi
@@ -82,4 +83,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideChatApi(retrofit: Retrofit): ChatApi = retrofit.create(ChatApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCallApi(retrofit: Retrofit): CallApi = retrofit.create(CallApi::class.java)
 }

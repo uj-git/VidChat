@@ -11,12 +11,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.umang.chatapp.data.call.CallService
 import com.umang.chatapp.domain.model.CallDirection
 import com.umang.chatapp.domain.model.CallState
 import com.umang.chatapp.ui.theme.ChatAppTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
 
 /**
  * Every call surface: incoming, outgoing, in call. A separate activity rather than a NavGraph
@@ -46,13 +50,33 @@ class CallActivity : ComponentActivity() {
         setContent {
             ChatAppTheme {
                 val state by viewModel.state.collectAsStateWithLifecycle()
-                LaunchedEffect(state) { if (state is CallState.Idle) finish() }
+                val controls by viewModel.controls.collectAsStateWithLifecycle()
+                val localVideo by viewModel.localVideo.collectAsStateWithLifecycle()
+                val remoteVideo by viewModel.remoteVideo.collectAsStateWithLifecycle()
+                // Close once the call is over, i.e. on a transition to Idle. Opened for a call that is
+                // still being set up, the first frame can be Idle; that must not close the screen.
+                var sawCall by remember { mutableStateOf(false) }
+                LaunchedEffect(state) {
+                    if (state is CallState.WithCall) sawCall = true
+                    if (state is CallState.Idle) {
+                        if (!sawCall) delay(NO_CALL_GRACE_MILLIS)
+                        finish()
+                    }
+                }
                 CallScreen(
                     state = state,
                     names = viewModel.names.value,
+                    controls = controls,
+                    localVideo = localVideo,
+                    remoteVideo = remoteVideo,
+                    eglContext = viewModel.eglContext,
                     onAccept = ::acceptCall,
                     onDecline = viewModel::reject,
-                    onHangUp = viewModel::hangUp
+                    onHangUp = viewModel::hangUp,
+                    onToggleMic = viewModel::toggleMicrophone,
+                    onToggleCamera = viewModel::toggleCamera,
+                    onSwitchCamera = viewModel::switchCamera,
+                    onToggleSpeaker = viewModel::toggleSpeaker
                 )
             }
         }
@@ -91,5 +115,14 @@ class CallActivity : ComponentActivity() {
     companion object {
         const val ACTION_SHOW = "com.umang.chatapp.call.SHOW"
         const val ACTION_ACCEPT = "com.umang.chatapp.call.ACCEPT"
+        private const val NO_CALL_GRACE_MILLIS = 1_500L
+
+        fun show(context: android.content.Context) {
+            context.startActivity(
+                Intent(context, CallActivity::class.java)
+                    .setAction(ACTION_SHOW)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
     }
 }

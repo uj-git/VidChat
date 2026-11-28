@@ -109,8 +109,8 @@ dependencies {
     // Coil
     implementation(libs.coil.compose)
 
-    // Agora
-    implementation(libs.agora.rtc.full.sdk)
+    // WebRTC (Google's libwebrtc, packaged by Stream); media is peer-to-peer, signaling is our socket
+    implementation(libs.stream.webrtc.android)
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)

@@ -3,6 +3,9 @@
 ## Calling: native WebRTC, Agora removed entirely
 Keeping Agora would mean the app never actually uses the backend's own signaling system — calls would go through Agora's cloud instead of the offer/answer/ICE relay that was specifically built and debugged (including a real race-condition fix in call-state registration) on the backend. The entire point of that backend work is to be used by this app. Agora's dependency is removed from the project, not kept as a fallback or parallel option. This was a deliberate, confirmed decision, not a default.
 
+## WebRTC call layering (implemented)
+`CallManager` (data/call) is the signaling state machine and nothing else: it talks to the socket, an `IceServerProvider`, a `CallMediaFactory` and a `CallAudio`, all interfaces, so every transition is unit-tested without libwebrtc. `WebRtcCallMedia` is the only class that touches `PeerConnection`; SDP and ICE cross the boundary as opaque strings (ICE as `{sdpMid, sdpMLineIndex, candidate}` JSON), because only the two apps ever read them. The one leak into presentation is `org.webrtc.VideoTrack`/`EglBase` in `CallViewModel`, since the renderers are libwebrtc views. Turning the camera off stops the capturer (so the camera is really off) and feeds a black frame per second, because a stopped capturer otherwise freezes the other side on your last frame.
+
 ## Group Chat: cut from v1, not deferred with a plan
 The backend has no group chat (explicit v2 deferral in the backend's own `PRD.md`). Running the Android app's existing Group Chat screen against Firebase while every other feature moves to the real backend would create a confusing hybrid app — a real risk in an interview context ("is this feature using your backend or Firebase?"). Removed from the navigation graph; the existing code is left in place, not deleted, in case group chat is revisited once the backend supports it.
 
