@@ -56,6 +56,7 @@ object ComponentSize {
     val AvatarHero = 128.dp
 
     val PresenceDot = 10.dp
+    val UnreadBadge = 22.dp
 
     val ButtonHeight = 56.dp
     val InputMinHeight = 56.dp

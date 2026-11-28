@@ -272,3 +272,35 @@ fun ConversationRow(
         }
     }
 }
+
+/** The chat list's trailing column: last-message time, and an unread badge when there is something unread. */
+@Composable
+fun ConversationMeta(time: String, unreadCount: Long) {
+    Column(horizontalAlignment = Alignment.End) {
+        if (time.isNotBlank()) {
+            Text(
+                text = time,
+                style = MaterialTheme.typography.labelSmall,
+                color = if (unreadCount > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        if (unreadCount > 0) {
+            Spacer(modifier = Modifier.height(Spacing.ExtraSmall))
+            Box(
+                modifier = Modifier
+                    .size(ComponentSize.UnreadBadge)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (unreadCount > MAX_BADGE_COUNT) "$MAX_BADGE_COUNT+" else unreadCount.toString(),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+        }
+    }
+}
+
+private const val MAX_BADGE_COUNT = 99

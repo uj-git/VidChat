@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Debug only: the dev backend runs unencrypted, on localhost (adb reverse), the emulator's
+         10.0.2.2 alias, or a LAN address set through vidchat.debugBaseUrl, so cleartext is allowed
+         for any host in this variant. Release ships src/main's TLS-only config. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

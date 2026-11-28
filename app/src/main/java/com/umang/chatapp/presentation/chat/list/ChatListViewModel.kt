@@ -3,38 +3,62 @@ package com.umang.chatapp.presentation.chat.list
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.umang.chatapp.domain.model.Contact
+import com.umang.chatapp.domain.model.Conversation
 import com.umang.chatapp.domain.model.Event
-import com.umang.chatapp.domain.repository.ContactRepository
+import com.umang.chatapp.domain.repository.AuthRepository
+import com.umang.chatapp.domain.repository.ChatRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * The backend has no separate "conversations" endpoint — only `GET /messages/{peerPhoneNumber}`
- * for a specific peer. Contacts (Phase B1) is the only backend-provided concept of "people you
- * can talk to," so the chat list is the contacts list; tapping one opens that conversation.
- * See `Decisions.md` for the full reasoning.
+ * `GET /conversations` is the source of truth (last message, unread count, order); live frames only
+ * tell us *when* to re-ask. Re-fetching instead of patching rows locally keeps unread counts exactly
+ * what the server computes, and the debounce folds a burst (offline replay) into one request.
  */
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class ChatListViewModel @Inject constructor(
-    private val contactRepository: ContactRepository,
+    private val chatRepository: ChatRepository,
+    authRepository: AuthRepository,
 ) : ViewModel() {
 
-    val chats = mutableStateOf<List<Contact>>(emptyList())
-    val inProcessChats = mutableStateOf(false)
+    val myPhoneNumber: String? = authRepository.currentPhoneNumber
+    val conversations = mutableStateOf<List<Conversation>>(emptyList())
+    val loaded = mutableStateOf(false)
     val event = mutableStateOf<Event<String>?>(null)
 
-    // Not loaded from init: this ViewModel is created at the NavGraph root before login,
-    // so an init-time call would always 401. ChatListScreen triggers loadChats() itself
-    // via LaunchedEffect each time it's actually entered (same pattern as ContactsScreen).
-    fun loadChats() {
+    private val refreshRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    init {
         viewModelScope.launch {
-            inProcessChats.value = true
-            contactRepository.getContacts()
-                .onSuccess { chats.value = it }
-                .onFailure { event.value = Event(it.message ?: "Failed to load chats") }
-            inProcessChats.value = false
+            merge(
+                refreshRequests,
+                chatRepository.observeIncomingMessages().map { },
+                chatRepository.observeReceipts().map { },
+                chatRepository.observeReconnects(),
+            ).debounce(REFRESH_DEBOUNCE_MILLIS).collect { load() }
         }
+    }
+
+    /** The screen calls this on every resume, which is also how returning from a chat clears its badge. */
+    fun refresh() {
+        refreshRequests.tryEmit(Unit)
+    }
+
+    private suspend fun load() {
+        chatRepository.getConversations()
+            .onSuccess { conversations.value = it }
+            .onFailure { event.value = Event(it.message ?: "Failed to load chats") }
+        loaded.value = true
+    }
+
+    private companion object {
+        const val REFRESH_DEBOUNCE_MILLIS = 300L
     }
 }

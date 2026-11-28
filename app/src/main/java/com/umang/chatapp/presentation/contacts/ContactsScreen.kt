@@ -1,6 +1,7 @@
 package com.umang.chatapp.presentation.contacts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,6 +53,7 @@ import com.umang.chatapp.presentation.common.components.CommonProgressBar
 import com.umang.chatapp.presentation.common.components.EmptyState
 import com.umang.chatapp.presentation.common.components.ShowEventToast
 import com.umang.chatapp.presentation.common.components.UserAvatar
+import com.umang.chatapp.presentation.navigation.DestinationScreen
 import com.umang.chatapp.ui.theme.Elevation
 import com.umang.chatapp.ui.theme.IconSize
 import com.umang.chatapp.ui.theme.Spacing
@@ -122,6 +124,9 @@ fun ContactsScreen(
                 items(contacts, key = { it.contactId }) { contact ->
                     ContactRow(
                         contact = contact,
+                        onClick = {
+                            navController.navigate(DestinationScreen.SingleChat.createRoute(contact.phoneNumber))
+                        },
                         onFavoriteClick = { contactsViewModel.toggleFavorite(contact.contactId) },
                         onBlockClick = { contactsViewModel.toggleBlock(contact.contactId) },
                         onRemoveClick = { contactsViewModel.removeContact(contact.contactId) }
@@ -145,6 +150,7 @@ fun ContactsScreen(
 @Composable
 private fun ContactRow(
     contact: Contact,
+    onClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     onBlockClick: () -> Unit,
     onRemoveClick: () -> Unit
@@ -152,7 +158,8 @@ private fun ContactRow(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Spacing.Medium, vertical = Spacing.ExtraSmall),
+            .padding(horizontal = Spacing.Medium, vertical = Spacing.ExtraSmall)
+            .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,

@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Dev backend runs unencrypted on the host machine; emulators reach it via the
-         10.0.2.2 host-loopback alias. Cleartext is scoped to that address only. -->
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-        <domain includeSubdomains="false">localhost</domain>
-    </domain-config>
+    <!-- Release talks to the backend over TLS only. The debug variant overrides this file
+         (src/debug/res/xml) to allow cleartext to a local dev backend. -->
+    <base-config cleartextTrafficPermitted="false" />
 </network-security-config>

@@ -9,11 +9,4 @@ sealed class DestinationScreen(var route: String) {
     object SingleChat : DestinationScreen("singleChatScreen/{peerPhoneNumber}") {
         fun createRoute(peerPhoneNumber: String) = "singleChatScreen/$peerPhoneNumber"
     }
-    object StatusList : DestinationScreen("statusListScreen")
-    object SingleStatus : DestinationScreen("singleStatusScreen/{userId}") {
-        fun createRoute(userId: String) = "singleStatusScreen/$userId"
-    }
-    object VideoCall : DestinationScreen("videoCallScreen/{peerPhoneNumber}") {
-        fun createRoute(peerPhoneNumber: String) = "videoCallScreen/$peerPhoneNumber"
-    }
 }

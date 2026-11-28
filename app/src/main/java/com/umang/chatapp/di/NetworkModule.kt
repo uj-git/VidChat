@@ -1,12 +1,15 @@
 package com.umang.chatapp.di
 
+import android.util.Log
 import com.squareup.moshi.Moshi
+import com.umang.chatapp.BuildConfig
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import com.umang.chatapp.data.remote.AuthInterceptor
 import com.umang.chatapp.data.remote.BASE_URL
 import com.umang.chatapp.data.remote.InstantJsonAdapter
 import com.umang.chatapp.data.remote.LocalDateTimeJsonAdapter
 import com.umang.chatapp.data.remote.api.AuthApi
+import com.umang.chatapp.data.remote.api.CallApi
 import com.umang.chatapp.data.remote.api.ChatApi
 import com.umang.chatapp.data.remote.api.ContactApi
 import com.umang.chatapp.data.remote.api.UserApi
@@ -20,6 +23,8 @@ import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
+
+private val TOKEN_QUERY = Regex("token=[^&\\s]+")
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -36,8 +41,12 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(authInterceptor: AuthInterceptor): OkHttpClient {
-        val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+        // The WebSocket handshake carries the JWT as `?token=`, so it would otherwise land in logcat.
+        val logging = HttpLoggingInterceptor { message ->
+            Log.i("OkHttp", message.replace(TOKEN_QUERY, "token=<redacted>"))
+        }.apply {
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+            redactHeader("Authorization")
         }
         return OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
@@ -45,6 +54,9 @@ object NetworkModule {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
+            // WebSocket keepalive: a socket whose network silently died fails within ~2 intervals
+            // instead of looking connected until the next write, which is what triggers a reconnect.
+            .pingInterval(20, TimeUnit.SECONDS)
             .build()
     }
 
@@ -71,4 +83,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideChatApi(retrofit: Retrofit): ChatApi = retrofit.create(ChatApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCallApi(retrofit: Retrofit): CallApi = retrofit.create(CallApi::class.java)
 }

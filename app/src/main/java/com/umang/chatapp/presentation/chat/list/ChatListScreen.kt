@@ -31,13 +31,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavController
 import com.umang.chatapp.R
-import com.umang.chatapp.domain.model.displayLabel
 import com.umang.chatapp.presentation.common.components.BottomNavigationItem
 import com.umang.chatapp.presentation.common.components.BottomNavigationMenu
 import com.umang.chatapp.presentation.common.components.CommonProgressBar
+import com.umang.chatapp.presentation.common.components.ConversationMeta
 import com.umang.chatapp.presentation.common.components.ConversationRow
+import com.umang.chatapp.presentation.common.components.ShowEventToast
+import com.umang.chatapp.presentation.common.components.toListTime
 import com.umang.chatapp.presentation.common.components.EmptyState
 import com.umang.chatapp.presentation.common.components.SectionTitle
 import com.umang.chatapp.presentation.common.components.navigateTo
@@ -52,14 +57,19 @@ fun ChatListScreen(
     chatListViewModel: ChatListViewModel,
     navController: NavController
 ) {
-    LaunchedEffect(Unit) { chatListViewModel.loadChats() }
+    ShowEventToast(chatListViewModel.event.value)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { chatListViewModel.refresh() }
+    }
 
-    if (chatListViewModel.inProcessChats.value) {
+    if (!chatListViewModel.loaded.value) {
         CommonProgressBar()
         return
     }
 
-    val chats = chatListViewModel.chats.value
+    val chats = chatListViewModel.conversations.value
+    val me = chatListViewModel.myPhoneNumber
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -118,7 +128,7 @@ fun ChatListScreen(
                     EmptyState(
                         icon = Icons.Outlined.ChatBubbleOutline,
                         title = "No chats yet",
-                        subtitle = "Add a contact to start a conversation"
+                        subtitle = "Open Contacts to start a conversation"
                     )
                 }
             } else {
@@ -126,14 +136,24 @@ fun ChatListScreen(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(bottom = Spacing.Small)
                 ) {
-                    items(chats, key = { it.contactId }) { contact ->
+                    items(chats, key = { it.peerPhoneNumber }) { conversation ->
+                        val last = conversation.lastMessage
+                        val preview = last?.payload?.let { text ->
+                            if (last.senderPhoneNumber == me) "You: $text" else text
+                        }
                         ConversationRow(
-                            name = contact.displayLabel,
-                            subtitle = contact.phoneNumber,
+                            name = conversation.peerLabel,
+                            subtitle = preview ?: conversation.peerPhoneNumber,
+                            trailing = {
+                                ConversationMeta(
+                                    time = last?.sentAt.toListTime(),
+                                    unreadCount = conversation.unreadCount
+                                )
+                            },
                             onClick = {
                                 navigateTo(
                                     navController,
-                                    DestinationScreen.SingleChat.createRoute(contact.phoneNumber)
+                                    DestinationScreen.SingleChat.createRoute(conversation.peerPhoneNumber)
                                 )
                             }
                         )

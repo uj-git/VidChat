@@ -1,11 +1,13 @@
 package com.umang.chatapp.data.repository
 
 import com.squareup.moshi.Moshi
+import com.umang.chatapp.data.remote.api.ChatApi
 import com.umang.chatapp.data.remote.api.ContactApi
 import com.umang.chatapp.data.remote.dto.AddContactRequestDto
 import com.umang.chatapp.data.remote.dto.ContactResponseDto
 import com.umang.chatapp.data.remote.toReadableMessage
 import com.umang.chatapp.domain.model.Contact
+import com.umang.chatapp.domain.model.Presence
 import com.umang.chatapp.domain.repository.ContactRepository
 import retrofit2.HttpException
 import javax.inject.Inject
@@ -14,6 +16,7 @@ import javax.inject.Singleton
 @Singleton
 class ContactRepositoryImpl @Inject constructor(
     private val contactApi: ContactApi,
+    private val chatApi: ChatApi,
     private val moshi: Moshi,
 ) : ContactRepository {
 
@@ -37,9 +40,19 @@ class ContactRepositoryImpl @Inject constructor(
         contactApi.removeContact(contactId)
     }.recoverCatching { e -> throw mapError(e) }
 
+    override suspend fun getPresence(phoneNumber: String): Result<Presence?> = runCatching {
+        try {
+            chatApi.getPresence(phoneNumber).let { Presence(it.online, it.lastSeenAt) }
+        } catch (e: HttpException) {
+            if (e.code() == HTTP_FORBIDDEN) null else throw e
+        }
+    }.recoverCatching { e -> throw mapError(e) }
+
     private fun mapError(e: Throwable): Throwable =
         if (e is HttpException) Exception(e.toReadableMessage(moshi)) else e
 }
+
+private const val HTTP_FORBIDDEN = 403
 
 private fun ContactResponseDto.toDomain() = Contact(
     contactId = contactId,
