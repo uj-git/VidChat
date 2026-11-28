@@ -17,3 +17,6 @@ local.properties
 .idea/misc.xml
 .idea/*.xml
 *.idea
+.idea
+qa-evidence
+misc.xml
