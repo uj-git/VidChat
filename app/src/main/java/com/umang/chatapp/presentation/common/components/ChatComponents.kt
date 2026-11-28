@@ -41,7 +41,9 @@ import com.umang.chatapp.ui.theme.OutgoingBubbleShape
 import com.umang.chatapp.ui.theme.Radius
 import com.umang.chatapp.ui.theme.Spacing
 import com.umang.chatapp.ui.theme.VidChatTheme
+import com.umang.chatapp.domain.model.Presence
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -56,6 +58,29 @@ private val ClockTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern(
 /** Wall-clock time in the viewer's own zone; blank when the server sent no timestamp. */
 fun Instant?.toClockTime(): String =
     this?.atZone(ZoneId.systemDefault())?.format(ClockTimeFormatter).orEmpty()
+
+private val DayFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM")
+
+/** "14:05" for today, "3 Nov" otherwise: the chat list's timestamp column. */
+fun Instant?.toListTime(): String {
+    val zoned = this?.atZone(ZoneId.systemDefault()) ?: return ""
+    return if (zoned.toLocalDate() == LocalDate.now()) zoned.format(ClockTimeFormatter) else zoned.format(DayFormatter)
+}
+
+/** Header subtitle from presence; null when there's nothing to say (not a contact, blocked, never seen). */
+fun Presence?.toPresenceLabel(): String? = when {
+    this == null -> null
+    online -> "online"
+    lastSeenAt != null -> {
+        val zoned = lastSeenAt.atZone(ZoneId.systemDefault())
+        if (zoned.toLocalDate() == LocalDate.now()) {
+            "last seen today at ${zoned.format(ClockTimeFormatter)}"
+        } else {
+            "last seen ${zoned.format(DayFormatter)} at ${zoned.format(ClockTimeFormatter)}"
+        }
+    }
+    else -> null
+}
 
 /**
  * One message bubble. Outgoing is filled with the brand colour; incoming is a

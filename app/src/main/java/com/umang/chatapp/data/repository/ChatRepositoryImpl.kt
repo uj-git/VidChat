@@ -2,23 +2,28 @@ package com.umang.chatapp.data.repository
 
 import com.squareup.moshi.Moshi
 import com.umang.chatapp.data.remote.api.ChatApi
+import com.umang.chatapp.data.remote.dto.ConversationResponseDto
 import com.umang.chatapp.data.remote.dto.MessageResponseDto
 import com.umang.chatapp.data.remote.toReadableMessage
 import com.umang.chatapp.data.remote.websocket.ChatOutbox
+import com.umang.chatapp.data.remote.websocket.SocketConnectionState
 import com.umang.chatapp.data.remote.websocket.WebSocketManager
 import com.umang.chatapp.domain.model.ChatMessage
+import com.umang.chatapp.domain.model.Conversation
 import com.umang.chatapp.domain.model.DeliveryStatus
 import com.umang.chatapp.domain.model.MessageType
 import com.umang.chatapp.domain.model.SocketMessage
 import com.umang.chatapp.domain.repository.ChatRepository
 import com.umang.chatapp.domain.repository.MessageReceipt
+import com.umang.chatapp.domain.repository.TypingEvent
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
-import java.time.Instant
 import retrofit2.HttpException
+import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -30,8 +35,17 @@ class ChatRepositoryImpl @Inject constructor(
     private val moshi: Moshi,
 ) : ChatRepository {
 
-    override suspend fun getConversation(peerPhoneNumber: String): Result<List<ChatMessage>> = runCatching {
-        chatApi.getConversation(peerPhoneNumber).map { it.toDomain() }
+    override suspend fun getConversations(): Result<List<Conversation>> = runCatching {
+        chatApi.getConversations().map { it.toDomain() }
+    }.recoverCatching { e -> throw mapError(e) }
+
+    override suspend fun getMessages(
+        peerPhoneNumber: String,
+        page: Int,
+        size: Int,
+        since: Instant?,
+    ): Result<List<ChatMessage>> = runCatching {
+        chatApi.getMessages(peerPhoneNumber, page, size, since?.toString()).map { it.toDomain() }
     }.recoverCatching { e -> throw mapError(e) }
 
     override fun observeIncomingMessages(): Flow<ChatMessage> =
@@ -54,6 +68,20 @@ class ChatRepositoryImpl @Inject constructor(
         outbox.failures.map { MessageReceipt(it.id, status = null, errorCode = it.code) }
     )
 
+    override fun observeTyping(): Flow<TypingEvent> =
+        webSocketManager.incoming.mapNotNull { frame ->
+            if (frame.type != MessageType.TYPING) return@mapNotNull null
+            val peer = frame.senderPhoneNumber ?: return@mapNotNull null
+            TypingEvent(peer, isTyping = frame.payload != TYPING_STOPPED)
+        }
+
+    // StateFlow replays its current value; drop it so only real transitions into CONNECTED count.
+    override fun observeReconnects(): Flow<Unit> =
+        webSocketManager.connectionState
+            .drop(1)
+            .filter { it == SocketConnectionState.CONNECTED }
+            .map { }
+
     override fun sendMessage(senderPhoneNumber: String, recipientPhoneNumber: String, payload: String): ChatMessage {
         val frame = outbox.enqueue(recipientPhoneNumber, payload)
         return ChatMessage(
@@ -66,8 +94,27 @@ class ChatRepositoryImpl @Inject constructor(
         )
     }
 
+    override fun markSeen(messageId: String): Boolean =
+        webSocketManager.send(SocketMessage(id = messageId, type = MessageType.SEEN))
+
+    override fun sendTyping(recipientPhoneNumber: String, isTyping: Boolean) {
+        webSocketManager.send(
+            SocketMessage(
+                type = MessageType.TYPING,
+                recipientPhoneNumber = recipientPhoneNumber,
+                payload = if (isTyping) TYPING_STARTED else TYPING_STOPPED
+            )
+        )
+    }
+
     private fun mapError(e: Throwable): Throwable =
         if (e is HttpException) Exception(e.toReadableMessage(moshi)) else e
+
+    private companion object {
+        // TYPING's payload is free-form on the server; these two values are this app's convention.
+        const val TYPING_STARTED = "true"
+        const val TYPING_STOPPED = "false"
+    }
 }
 
 private fun MessageResponseDto.toDomain() = ChatMessage(
@@ -79,13 +126,30 @@ private fun MessageResponseDto.toDomain() = ChatMessage(
     status = status
 )
 
-// Incoming CHAT SocketMessages always have sender/recipient/id/timestamp set by the server (see
-// ChatWebSocketHandler.handleChat) — the empty-string/SENT fallbacks only guard the domain type's nullability.
+private fun ConversationResponseDto.toDomain() = Conversation(
+    peerPhoneNumber = peerPhoneNumber,
+    peerDisplayName = peerDisplayName,
+    peerUsername = peerUsername,
+    lastMessage = lastMessage?.let {
+        ChatMessage(
+            id = it.id,
+            senderPhoneNumber = it.senderPhoneNumber,
+            recipientPhoneNumber = if (it.senderPhoneNumber == peerPhoneNumber) "" else peerPhoneNumber,
+            payload = it.payload,
+            sentAt = it.sentAt,
+            status = it.status
+        )
+    },
+    unreadCount = unreadCount
+)
+
+// A live CHAT reaching us has, by definition, been delivered to this device; the server sets
+// sender/recipient/id/timestamp itself, so the fallbacks only satisfy the domain type's nullability.
 private fun SocketMessage.toDomain() = ChatMessage(
     id = id,
     senderPhoneNumber = senderPhoneNumber ?: "",
     recipientPhoneNumber = recipientPhoneNumber ?: "",
     payload = payload,
     sentAt = timestamp,
-    status = DeliveryStatus.SENT
+    status = DeliveryStatus.DELIVERED
 )

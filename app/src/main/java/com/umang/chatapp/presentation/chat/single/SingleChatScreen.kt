@@ -30,7 +30,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,6 +48,7 @@ import com.umang.chatapp.presentation.common.components.MessageInputBar
 import com.umang.chatapp.presentation.common.components.ShowEventToast
 import com.umang.chatapp.presentation.common.components.UserAvatar
 import com.umang.chatapp.presentation.common.components.toClockTime
+import com.umang.chatapp.presentation.common.components.toPresenceLabel
 import com.umang.chatapp.presentation.navigation.DestinationScreen
 import com.umang.chatapp.ui.theme.ComponentSize
 import com.umang.chatapp.ui.theme.Spacing
@@ -58,20 +64,21 @@ fun SingleChatScreen(
     ShowEventToast(singleChatViewModel.event.value)
     var reply by rememberSaveable { mutableStateOf("") }
 
-    val myUser = authViewModel.userData.value
     val peerName = singleChatViewModel.peerName.value ?: peerPhoneNumber
     val chatMessages = singleChatViewModel.chatMessages.value
+    val subtitle = when {
+        singleChatViewModel.peerTyping.value -> "typing…"
+        else -> singleChatViewModel.presence.value.toPresenceLabel() ?: peerPhoneNumber
+    }
 
     // The ViewModel is scoped to this back-stack entry, so there is nothing to tear down on the
     // way out: system Back and the toolbar arrow both just pop, and the entry's state goes with it.
-    LaunchedEffect(Unit) { singleChatViewModel.populateMessages(peerPhoneNumber) }
-
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             SingleChatHeader(
                 name = peerName,
-                phoneNumber = peerPhoneNumber,
+                subtitle = subtitle,
                 onBackClicked = { navController.popBackStack() },
                 onVideoCallClicked = {
                     navController.navigate(DestinationScreen.VideoCall.createRoute(peerPhoneNumber))
@@ -82,9 +89,12 @@ fun SingleChatScreen(
         bottomBar = {
             MessageInputBar(
                 value = reply,
-                onValueChange = { reply = it },
+                onValueChange = {
+                    reply = it
+                    singleChatViewModel.onDraftChanged(it)
+                },
                 onSend = {
-                    singleChatViewModel.onSendReply(peerPhoneNumber, reply)
+                    singleChatViewModel.onSendReply(reply)
                     reply = ""
                 }
             )
@@ -95,7 +105,9 @@ fun SingleChatScreen(
                 .fillMaxSize()
                 .padding(padding),
             chatMessages = chatMessages,
-            currentUserPhoneNumber = myUser?.phoneNumber
+            currentUserPhoneNumber = singleChatViewModel.myPhoneNumber ?: authViewModel.userData.value?.phoneNumber,
+            onReachedTop = singleChatViewModel::loadOlder,
+            onVisible = singleChatViewModel::onMessagesVisible
         )
     }
 }
@@ -104,7 +116,7 @@ fun SingleChatScreen(
 @Composable
 private fun SingleChatHeader(
     name: String,
-    phoneNumber: String,
+    subtitle: String,
     onBackClicked: () -> Unit,
     onVideoCallClicked: () -> Unit,
     onAudioCallClicked: () -> Unit
@@ -133,7 +145,7 @@ private fun SingleChatHeader(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = phoneNumber,
+                        text = subtitle,
                         style = MaterialTheme.typography.labelSmall,
                         color = VidChatTheme.colors.onTopBarContainerMuted,
                         maxLines = 1
@@ -156,7 +168,9 @@ private fun SingleChatHeader(
 private fun MessageBox(
     modifier: Modifier,
     chatMessages: List<ChatMessage>,
-    currentUserPhoneNumber: String?
+    currentUserPhoneNumber: String?,
+    onReachedTop: () -> Unit,
+    onVisible: (List<String>) -> Unit
 ) {
     if (chatMessages.isEmpty()) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
@@ -170,8 +184,25 @@ private fun MessageBox(
     }
 
     val listState = rememberLazyListState()
-    LaunchedEffect(chatMessages.size) {
+    val lastId = chatMessages.last().id
+    LaunchedEffect(lastId) {
         listState.animateScrollToItem(chatMessages.lastIndex)
+    }
+
+    // SEEN means "actually read": only report what is on screen while the screen is resumed,
+    // not what loaded behind the lock screen or under another app.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val currentOnVisible by rememberUpdatedState(onVisible)
+    val currentOnReachedTop by rememberUpdatedState(onReachedTop)
+    LaunchedEffect(listState, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            snapshotFlow { listState.layoutInfo.visibleItemsInfo.map { it.key } }
+                .collect { keys -> currentOnVisible(keys.filterIsInstance<String>()) }
+        }
+    }
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.firstVisibleItemIndex == 0 && listState.layoutInfo.totalItemsCount > 0 }
+            .collect { atTop -> if (atTop) currentOnReachedTop() }
     }
 
     LazyColumn(
@@ -180,7 +211,7 @@ private fun MessageBox(
         contentPadding = PaddingValues(horizontal = Spacing.Medium, vertical = Spacing.Small),
         verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)
     ) {
-        items(chatMessages, key = { "${it.senderPhoneNumber}-${it.sentAt}-${it.payload}" }) { msg ->
+        items(chatMessages, key = { it.id ?: "${it.senderPhoneNumber}-${it.sentAt}-${it.payload}" }) { msg ->
             MessageBubble(
                 text = msg.payload.orEmpty(),
                 timeLabel = msg.sentAt.toClockTime(),
