@@ -18,7 +18,8 @@ class AuthInterceptor @Inject constructor(
         val request = chain.request()
         val path = request.url.encodedPath.removePrefix("/")
 
-        if (path in NO_AUTH_PATHS) return chain.proceed(request)
+        // A caller that set its own credentials (logout's device-token delete) keeps them.
+        if (path in NO_AUTH_PATHS || request.header("Authorization") != null) return chain.proceed(request)
 
         val token = tokenManager.token
             ?: return chain.proceed(request)

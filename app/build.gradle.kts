@@ -92,9 +92,11 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
 
-    // Firebase (versions managed by BOM). Only messaging is added later (FCM); Auth/Firestore/Storage/RTDB
-    // backed the cut Status and Group chat features and the pre-backend login.
+    // Firebase (versions managed by BOM): only Cloud Messaging. Auth/Firestore/Storage/RTDB backed the
+    // cut Status and Group chat features and the pre-backend login, and are gone.
     implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     // Hilt
     implementation(libs.hilt.android)

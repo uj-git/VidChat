@@ -1,6 +1,7 @@
 package com.umang.chatapp.di
 
 import com.squareup.moshi.Moshi
+import com.umang.chatapp.data.call.CallManager
 import com.umang.chatapp.data.local.SessionEvents
 import com.umang.chatapp.data.remote.WS_URL
 import com.umang.chatapp.data.remote.websocket.ChatOutbox
@@ -8,6 +9,7 @@ import com.umang.chatapp.data.remote.websocket.OkHttpSocketConnector
 import com.umang.chatapp.data.remote.websocket.SocketSession
 import com.umang.chatapp.data.remote.websocket.TokenSocketSession
 import com.umang.chatapp.data.remote.websocket.WebSocketManager
+import com.umang.chatapp.domain.repository.CallRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -48,4 +50,15 @@ object RealtimeModule {
         sessionEvents: SessionEvents,
         @ApplicationScope scope: CoroutineScope,
     ): ChatOutbox = ChatOutbox(webSocketManager, scope, sessionEvents.ended)
+
+    @Provides
+    @Singleton
+    fun provideCallManager(
+        webSocketManager: WebSocketManager,
+        sessionEvents: SessionEvents,
+        @ApplicationScope scope: CoroutineScope,
+    ): CallManager = CallManager(webSocketManager, scope, sessionEvents.ended)
+
+    @Provides
+    fun provideCallRepository(manager: CallManager): CallRepository = manager
 }

@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -185,8 +186,16 @@ private fun MessageBox(
 
     val listState = rememberLazyListState()
     val lastId = chatMessages.last().id
+    // Jump (no animation) to the newest message on open, then follow new ones. Until that first jump
+    // the list sits at index 0, which must not count as "scrolled to the top" and page in history.
+    var initialScrollDone by remember { mutableStateOf(false) }
     LaunchedEffect(lastId) {
-        listState.animateScrollToItem(chatMessages.lastIndex)
+        if (initialScrollDone) {
+            listState.animateScrollToItem(chatMessages.lastIndex)
+        } else {
+            listState.scrollToItem(chatMessages.lastIndex)
+            initialScrollDone = true
+        }
     }
 
     // SEEN means "actually read": only report what is on screen while the screen is resumed,
@@ -201,7 +210,7 @@ private fun MessageBox(
         }
     }
     LaunchedEffect(listState) {
-        snapshotFlow { listState.firstVisibleItemIndex == 0 && listState.layoutInfo.totalItemsCount > 0 }
+        snapshotFlow { initialScrollDone && listState.firstVisibleItemIndex == 0 }
             .collect { atTop -> if (atTop) currentOnReachedTop() }
     }
 

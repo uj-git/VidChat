@@ -26,12 +26,24 @@ import com.umang.chatapp.presentation.videocall.VideoCallScreen
  * destination), so leaving a screen discards its state instead of leaking it into the next visit.
  */
 @Composable
-fun NavGraph() {
+fun NavGraph(openChatWith: String? = null, onOpenChatHandled: () -> Unit = {}) {
     val navController = rememberNavController()
     val authViewModel = hiltViewModel<AuthViewModel>()
     val signedIn = authViewModel.signIn.value
 
     ShowEventToast(authViewModel.event.value)
+    if (signedIn) NotificationPermissions()
+
+    // A tapped message notification: open that chat on top of the chat list.
+    LaunchedEffect(openChatWith, signedIn) {
+        if (openChatWith != null && signedIn) {
+            navController.navigate(DestinationScreen.SingleChat.createRoute(openChatWith)) {
+                popUpTo(DestinationScreen.ChatList.route)
+                launchSingleTop = true
+            }
+            onOpenChatHandled()
+        }
+    }
 
     // The one place that leaves the authenticated UI, for both logout and a 401. Clearing the
     // whole back stack is what stops system Back from returning to a screen with no session.
